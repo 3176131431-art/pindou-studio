@@ -55,7 +55,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'INVALID', 'message', '卡密格式不正确');
   end if;
 
-  select * into v_card from public.access_cards where code = v_code for update;
+  select * into v_card from public.access_cards where normalize_access_code(code) = v_code for update;
   if not found then
     return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
   end if;
@@ -80,7 +80,7 @@ begin
   if v_current is not null and v_current <> v_code then
     select greatest(coalesce(expires_at, now()), now()) into v_base
       from public.access_cards
-      where code = v_current and status = 'active' and activated_at is not null and expires_at > now();
+      where normalize_access_code(code) = v_current and status = 'active' and activated_at is not null and expires_at > now();
     if v_base is null then
       v_base := now();
     end if;
@@ -92,7 +92,7 @@ begin
          expires_at = v_expires,
          last_redeemed_at = now(),
          redeemed_count = coalesce(redeemed_count, 0) + 1
-   where code = v_code;
+   where normalize_access_code(code) = v_code;
 
   return jsonb_build_object(
     'ok', true, 'code', v_code, 'activatedAt', now(), 'expiresAt', v_expires,
@@ -119,7 +119,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'INVALID', 'message', '卡密格式不正确');
   end if;
 
-  select * into v_card from public.access_cards where code = v_code;
+  select * into v_card from public.access_cards where normalize_access_code(code) = v_code;
   if not found then
     return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
   end if;
@@ -248,7 +248,7 @@ begin
     return jsonb_build_object('ok', false, 'reason', 'INVALID', 'message', '状态不合法');
   end if;
 
-  update public.access_cards set status = v_status where code = v_code;
+  update public.access_cards set status = v_status where normalize_access_code(code) = v_code;
   if not found then
     return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
   end if;
@@ -276,7 +276,7 @@ begin
 
   select greatest(coalesce(expires_at, now()), now()) + make_interval(days => v_days)
     into v_expires
-    from public.access_cards where code = v_code;
+    from public.access_cards where normalize_access_code(code) = v_code;
   if v_expires is null then
     return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
   end if;
@@ -285,7 +285,7 @@ begin
      set expires_at = v_expires,
          activated_at = coalesce(activated_at, now()),
          status = 'active'
-   where code = v_code;
+   where normalize_access_code(code) = v_code;
   return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', v_expires);
 end;
 $$;
