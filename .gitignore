@@ -1,0 +1,107 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Editor directories and files
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing
+coverage/
+
+# Misc
+*.local
+
+# Claude Code tool state (session files, not source)
+.omc/
+.claude/
+.gstack/
+.full-review/
+
+# Internal design docs / AI planning notes
+docs/
+
+# AI agent instructions
+AGENTS.md
+
+# Search engine verification files
+# 注意:public/ 下的验证文件必须部署(各站长平台会实际访问该 URL 校验),
+# 故对 public/ 内的验证文件反选,仅忽略散落在仓库根目录的临时副本。
+baidu_verify_*.html
+google*.html
+!public/baidu_verify_*.html
+!public/google*.html
+
+# SEO internal docs
+docs/seo/
+
+# Debug scripts
+prep-zoom.js
+
+# Generated verification output (scripts/gen-templates.mjs, scripts/verify-export.mjs)
+verify-output/
+
+# Documentation (kept separate from source)
+CLAUDE.md
+开发日志/
+开发日志.md
+开发日志2.md
+开发报告.md
+系统架构与DB设计.md
+重构PRD.md
+sidebar_test.png
+BASELINE_REPORT.md
+CURRENT_ARCHITECTURE.md
+IMPACT_MAP.md
+PHASE_A_REPORT.md
+
+.vercel
+.env*
+
+.vercel
+.env*
+
+# Legacy source archive (V1 components kept as local history backup, never committed/pushed)
+_legacy/
+
+# IndexNow 增量提交记录:记录上次通知过的 URL 及其 lastmod,只在本机/CI 缓存有意义。
+# 不同机器各自维护自己的基线,提交上来反而会让别人漏报。
+.indexnow-state.json
+# 百度普通收录推送的增量基线,同上
+.baidu-push-state.json
+
+# Local AI/planning state, working notes and reference images (never committed)
+.zcode/
+.zcodeignore
+real-images/
+testing-images/
+scripts/_tmp_landing.py
+SEO各搜索引擎优化指南/
+gpt针对Pindou-Studio的各项改进.md
+大功能开发文档/
+
+# Local verification build output
+dist-verify/

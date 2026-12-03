@@ -1,0 +1,963 @@
+/* 图纸编辑器(/editor)—— 画格区复用画布组件,操作台为修图定制 */
+
+/* 整页布局:头部 + 画布(剩余空间)+ 底部操作台,不滚动。
+   与 /create/image 同款「不套 .mobile-page-area」的模式:
+   块级滚动容器拿不到整段剩余高度,画布需要填满 header 与操作台之间。 */
+.editor-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg-primary);
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-primary);
+}
+
+.editor-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.editor-size-chip {
+  padding: 3px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.editor-canvas-area {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+/* 移动端画布没有 HUD(<640px 隐藏),这里补最小的缩放入口。
+   桌面端 HUD 自带「重置/适应」,不重复渲染。 */
+.editor-zoom {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.editor-zoom button {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg-primary) 88%, transparent);
+  color: var(--text-secondary);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 6px rgba(43, 36, 32, 0.08);
+}
+
+.editor-zoom button:active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ── 底部操作台 ─────────────────────────────────────────── */
+.editor-console {
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-primary);
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 行 A:图纸用色横滚 */
+.editor-color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor-color-list {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+
+.editor-color-list::-webkit-scrollbar {
+  display: none;
+}
+
+.editor-color-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 6px 2px;
+  white-space: nowrap;
+}
+
+.editor-color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  flex-shrink: 0;
+}
+
+.editor-color-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.editor-color-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.editor-color-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.editor-color-label {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.editor-color-count {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.editor-more-btn.active {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── 色卡浮层 ───────────────────────────────────────────── */
+/* 定位/键盘补偿由 index.css 共享浮层组提供(已注册);
+   这里只补遮罩色与层级。移动端把面板贴在底部(align-self:end + margin:0),
+   桌面端保持共享组的居中。 */
+.editor-sheet-overlay {
+  z-index: 1000;
+  background: rgba(20, 16, 12, 0.38);
+}
+
+.editor-sheet {
+  width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--bg-primary);
+  border-radius: 18px;
+  box-shadow: 0 -8px 30px rgba(43, 36, 32, 0.18);
+  overflow: hidden;
+}
+
+.editor-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.editor-sheet-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.editor-sheet-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-sheet-close {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+}
+
+/* 品牌行:色卡体系与颗粒规格一目了然 */
+.editor-palette-brand {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.editor-palette-brand-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.editor-sheet-search {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.editor-palette-grid {
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 6px;
+  padding: 2px;
+}
+
+.editor-palette-swatch {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.editor-palette-swatch.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+
+.editor-palette-color {
+  grid-column: 1 / -1;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.editor-palette-code {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.editor-palette-name {
+  grid-column: 1 / -1;
+  font-size: 9px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.editor-palette-count {
+  color: var(--text-muted);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-palette-empty {
+  grid-column: 1 / -1;
+  margin: 12px 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  /* 底部抽屉:共享组的 padding-bottom 已让出键盘高度与 safe-area,
+     面板贴底即可在键盘弹起时仍然完整可见 */
+  .editor-sheet {
+    align-self: end;
+    margin: 0;
+    border-radius: 18px 18px 0 0;
+  }
+}
+
+@media (min-width: 641px) {
+  .editor-sheet {
+    width: 560px;
+    padding: 14px;
+    max-height: 68vh;
+    box-shadow: 0 18px 50px rgba(43, 36, 32, 0.22);
+  }
+}
+
+/* ── 行 B:工具 ⇄ 选区命令(同一位置替换,高度恒定)────── */
+.editor-tools-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.editor-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.editor-tool-btn {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.editor-tool-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 选区命令:单行横滚。折行会让操作台变高、画布跳变。 */
+.editor-context {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.editor-selection-scroll {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px;
+  scrollbar-width: none;
+}
+
+.editor-selection-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.editor-cmd-btn {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  font-size: 12px;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.editor-cmd-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.editor-cmd-btn.danger {
+  color: var(--error, #c62828);
+  border-color: color-mix(in srgb, var(--error, #c62828) 40%, transparent);
+}
+
+.editor-cmd-btn:disabled {
+  opacity: 0.45;
+}
+
+.editor-context-exit {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-muted);
+}
+
+.editor-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.editor-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.editor-action-btn:disabled {
+  opacity: 0.45;
+}
+
+.editor-action-btn.noise {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.editor-action-btn.tidy {
+  color: var(--accent);
+}
+
+.editor-save-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--error, #c62828);
+}
+
+/* ── 二次确认框:后果说明 + 前后效果预览,只允许显式确认/取消 ── */
+.editor-confirm-sheet {
+  gap: 10px;
+}
+
+.editor-confirm-desc {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.editor-confirm-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+}
+
+.editor-confirm-preview figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.editor-confirm-preview figcaption {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.editor-preview-canvas {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.editor-confirm-arrow {
+  color: var(--text-muted);
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.editor-finish-primary.danger {
+  border-color: var(--error, #c62828);
+  background: var(--error, #c62828);
+}
+
+/* ── 触屏轻提示:点按图标按钮在上方浮现功能名,1.5s 自动消失 ── */
+.editor-hint {
+  position: fixed;
+  z-index: 1500;
+  transform: translate(-50%, calc(-100% - 8px));
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(30, 24, 18, 0.92);
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(20, 16, 12, 0.25);
+  animation: editor-hint-in 0.15s ease;
+}
+
+@keyframes editor-hint-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 4px));
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 8px));
+  }
+}
+
+/* ── 移动端(布局同构,只调密度)────────────────────────── */
+@media (max-width: 640px) {
+  .editor-head {
+    padding: 8px 10px;
+  }
+
+  .editor-title {
+    font-size: 15px;
+  }
+
+  .editor-console {
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+  }
+
+  /* 窄屏工具行 / 选区命令 / 操作按钮各占一行:
+     有选区时命令替换工具,行数与无选区时一致,画布不会被挤矮 */
+  .editor-tools-row {
+    flex-wrap: wrap;
+  }
+
+  .editor-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .editor-tool-btn {
+    flex: 1;
+    max-width: 44px;
+  }
+
+  .editor-context {
+    width: 100%;
+    flex: 0 0 100%;
+  }
+
+  .editor-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .editor-action-btn {
+    padding: 0 8px;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  /* 文字按钮(去噪/整理/撤销/重做/导出)在 390px 下排满一行:
+     span 允许收缩并截断,保证整行不出横向滚动 */
+  .editor-action-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ── 完成流程与空态 ─────────────────────────────────────── */
+.editor-finish-entry {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.editor-finish-sheet {
+  gap: 10px;
+}
+
+.editor-finish-hint {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.editor-finish-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.editor-finish-primary,
+.editor-finish-btn {
+  width: 100%;
+  height: 42px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.editor-finish-primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.editor-finish-btn {
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.editor-finish-btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* 空态:没有来源的 /editor(深链或刷新) */
+.editor-empty {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+}
+
+.editor-empty-icon {
+  width: 56px;
+  height: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.editor-empty h2 {
+  margin: 4px 0 0;
+  font-size: 17px;
+}
+
+.editor-empty p {
+  margin: 0 0 6px;
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.editor-empty-primary,
+.editor-empty-ghost {
+  width: min(320px, 100%);
+  height: 42px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.editor-empty-primary {
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.editor-empty-ghost {
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+/* ── 整理抽屉与单色隔离 ─────────────────────────────────── */
+.editor-isolate-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 9px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.editor-cleanup-sheet {
+  gap: 8px;
+}
+
+/* 浮窗内滚动条全部隐藏:滚动条占位会压住右侧按钮与文字,触屏滚动不受影响 */
+.editor-sheet-body,
+.editor-palette-grid {
+  scrollbar-width: none;
+}
+
+.editor-sheet-body::-webkit-scrollbar,
+.editor-palette-grid::-webkit-scrollbar {
+  display: none;
+}
+
+.editor-sheet-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 2px;
+}
+
+/* 面板顶部去噪直达:最高频整理动作,与分区列表视觉分层 */
+.editor-cleanup-quick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
+}
+
+.editor-cleanup-quick .editor-cleanup-action {
+  background: var(--bg-primary);
+}
+
+.editor-cleanup-quick p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.editor-cleanup-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.editor-cleanup-section h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.editor-cleanup-section p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.editor-cleanup-action {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.editor-cleanup-action:disabled {
+  opacity: 0.45;
+}
+
+.editor-cleanup-action.danger {
+  color: var(--error, #c62828);
+  border-color: color-mix(in srgb, var(--error, #c62828) 40%, transparent);
+}
+
+.editor-cleanup-action.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.editor-cleanup-colors {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+
+.editor-cleanup-colors::-webkit-scrollbar {
+  display: none;
+}
+
+.editor-cleanup-color {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  font-size: 11px;
+}
+
+.editor-cleanup-color.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.editor-cleanup-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.editor-cleanup-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 通俗说明:让用户在选参数前就理解这个功能解决什么问题 */
+.editor-cleanup-explainer {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent-soft) 60%, transparent);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.editor-cleanup-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editor-cleanup-preset {
+  width: 38px;
+  height: 34px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.editor-cleanup-preset.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.editor-cleanup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.editor-cleanup-note {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.editor-cleanup-done {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--accent);
+  border-radius: 11px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}

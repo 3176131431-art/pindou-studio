@@ -1,0 +1,61 @@
+{
+  "name": "bead-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/generate-fonts-css.js && vite build && node scripts/generate-llms-txt.mjs && node scripts/generate-prerender-html.js && node scripts/generate-og-snapshots.js && node scripts/sitemap-lastmod.mjs && node scripts/generate-baidu-sitemap.mjs",
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:ui": "vitest --ui",
+    "check-i18n": "node scripts/check-i18n.js",
+    "check-migrations": "node scripts/check-migrations.js",
+    "lint": "biome lint src/",
+    "lint:fix": "biome lint --write src/",
+    "format": "biome format --write src/",
+    "format:check": "biome format src/",
+    "indexnow": "node scripts/indexnow-submit.mjs",
+    "favicon": "node scripts/generate-favicon.mjs",
+    "verify:exports": "node scripts/verify-exports.mjs"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.3.0",
+    "@supabase/supabase-js": "^2.112.0",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.0.0",
+    "i18next": "^26.0.5",
+    "libheif-js": "^1.23.5",
+    "lucide-react": "^1.28.0",
+    "lxgw-wenkai-webfont": "^1.7.0",
+    "pdfjs-dist": "^6.4.299",
+    "qrcode": "^1.5.4",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-helmet-async": "^3.0.0",
+    "react-i18next": "^17.0.3",
+    "react-router-dom": "^7.18.2",
+    "recharts": "^3.10.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.15",
+    "@napi-rs/canvas": "^1.0.13",
+    "@tailwindcss/postcss": "^4.2.2",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@vitejs/plugin-react": "^4.2.1",
+    "@vitest/ui": "^4.1.8",
+    "autoprefixer": "^10.5.0",
+    "fake-indexeddb": "^6.2.6",
+    "jsdom": "^29.1.1",
+    "playwright-core": "^1.65.0",
+    "postcss": "^8.5.9",
+    "tailwindcss": "^4.2.2",
+    "vite": "^6.4.3",
+    "vitest": "^4.1.8"
+  }
+}

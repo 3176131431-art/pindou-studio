@@ -1,0 +1,1690 @@
+@import "tailwindcss";
+
+:root {
+  /* 手作暖调 (warm handcraft) design tokens */
+  --bg-primary: #fdfbf7;
+  --bg-secondary: #f7f1e6;
+  --bg-tertiary: #f1e8d9;
+  --text-primary: #2b2420;
+  --text-secondary: #6f6259;
+  --text-muted: #a3968a;
+  --border-color: #efe6da;
+  --accent: #e8734a;
+  --accent-hover: #d35f38;
+  --accent-soft: #fbe4d8;
+  --secondary-accent: #4a9b8e;
+  --secondary-accent-hover: #3d8377;
+  --error: #e5484d;
+  --error-bg: #fdf0ee;
+  --error-border: #f5d3cd;
+  --success: #4a9b8e;
+  --success-bg: #eef7f4;
+  --success-border: #cfe8e1;
+  /* 正向(绿色)语义:与 teal 系 --success 区分,用于「库存充足/有货」类状态 */
+  --positive: #4c8b3f;
+  --positive-bg: #eef6e8;
+  /* 信息(蓝)语义:图表导入等来源标签 */
+  --info: #455586;
+  --info-bg: #e9edf5;
+  --info-border: #c9d4ee;
+  --warning: #cf8a2c;
+  --warning-bg: #fbf0dc;
+  --warning-border: #f0dcb3;
+  --shadow-sm: rgba(43, 36, 32, 0.04);
+  --shadow-md: rgba(43, 36, 32, 0.08);
+  --shadow-lg: rgba(43, 36, 32, 0.14);
+  --shadow: var(--shadow-md);
+  --shadow-card: 0 4px 16px rgba(232, 115, 74, 0.08);
+  --radius-card: 14px;
+  /* 悬停底色:此前 .admin-gate-btn.secondary:hover / .adash-btn:hover 引用了
+     --bg-hover 但令牌从未定义(hover 实际无效)。这里补上浅色版,
+     深色版见下方 [data-theme='dark'] 覆盖块。 */
+  --bg-hover: rgba(43, 36, 32, 0.05);
+  color-scheme: light;
+  /* 滚动条:暖灰令牌的半透明版本,细而低存在感 */
+  --scrollbar-size: 6px;
+  --scrollbar-thumb: color-mix(in srgb, var(--text-muted) 26%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--text-muted) 44%, transparent);
+
+  /* Typography — 通用界面字体：跨平台 CJK 优先，兼顾中/日/韩/英四语言 */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Kaku Gothic ProN",
+    "Malgun Gothic", "Microsoft YaHei", "Noto Sans SC", Helvetica, Arial, sans-serif;
+  /* 等宽字体：仅用于色号 / HEX 值 / 表格式数字对齐场景。不依赖 Google Fonts，
+     直接用系统自带等宽字体，避免国内网络环境下 fonts.googleapis.com 加载失败/超时 */
+  --font-mono: Menlo, Consolas, Monaco, "Liberation Mono", "Courier New", monospace;
+  /* 展示字体(标题/品牌/强调)：霞鹜文楷，手作艺术感 —— 桌面端启用 */
+  --font-display: "LXGW WenKai", "Noto Sans SC", var(--font-sans);
+
+  /* Font size scale */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 18px;
+  --text-2xl: 20px;
+  --text-3xl: 28px;
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Safe Area — 移动端固定 UI 底部间距（iPhone X+ 刘海屏） */
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+
+  /* 工具类：移动端固定底部 UI 使用 */
+  .safe-area-bottom {
+    padding-bottom: var(--safe-area-bottom);
+  }
+  .safe-area-top {
+    padding-top: var(--safe-area-top);
+  }
+  --font-weight-bold: 700;
+}
+
+/* ── 深色主题令牌覆盖(:root[data-theme='dark'])──────────────────
+   data-theme 由 src/utils/theme.js 与 index.html 的防白闪内联脚本写入 <html>。
+   只覆盖颜色类令牌:字号 / 间距 / 圆角 / 字体与浅色共用,两个主题天然只有
+   配色差异。取色原则:保持「暖棕」基底而不是冷灰蓝 —— 深色底用暖炭色,
+   文字用暖米白,强调橙在暗底上整体提亮一档以保证对比度。新增颜色令牌时,
+   先想清楚两个主题各是什么,再决定是否需要在这里覆盖。 */
+:root[data-theme='dark'] {
+  --bg-primary: #201a15;
+  --bg-secondary: #2a231c;
+  --bg-tertiary: #342b23;
+  --text-primary: #f1e9de;
+  --text-secondary: #b8aa9b;
+  --text-muted: #8a7c6e;
+  --border-color: #3e342b;
+  --accent: #ef7d52;
+  --accent-hover: #f6936b;
+  --accent-soft: #3f2b21;
+  --secondary-accent: #58b1a3;
+  --secondary-accent-hover: #71c4b6;
+  --error: #f0655f;
+  --error-bg: #3b2523;
+  --error-border: #583531;
+  --success: #58b1a3;
+  --success-bg: #223832;
+  --success-border: #35544d;
+  --positive: #7cbf68;
+  --positive-bg: #24371c;
+  --info: #a3b6e0;
+  --info-bg: #29344b;
+  --info-border: #3d4d75;
+  --warning: #dca040;
+  --warning-bg: #392f1e;
+  --warning-border: #59492a;
+  --shadow-sm: rgba(0, 0, 0, 0.3);
+  --shadow-md: rgba(0, 0, 0, 0.42);
+  --shadow-lg: rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --bg-hover: rgba(241, 233, 222, 0.08);
+  color-scheme: dark;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  /* #root 已是 fixed + inset:0,不再依赖 body 的高度撑满屏幕。这里的
+     min-height 只剩兜底作用(JS 未执行 / #root 缺失时不留白屏)。
+     用 100svh 而不是 100vh:后者在 iOS 上是大视口(URL 栏收起时的高度),
+     会让文档比可见区域高,页面在 body 层可滚动。 */
+  min-height: 100vh;
+  min-height: 100svh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#root {
+  /* 根壳 = 整个布局视口(fixed + inset:0),内容再用内边距框进视觉视口。
+     这是全站唯一一处键盘补偿,子壳(.app / .mobile-layout)只继承 100%。
+
+     为什么高度不再由 JS 变量驱动(旧写法 height: max(--vh*100, offsetTop+visible)):
+       · 旧写法把根壳高度绑在**键盘判定**上。iOS 26 存在键盘收起后
+         visualViewport.height 不恢复的已知 bug(Apple Forums 800125 /
+         FB19889436),此时「布局视口 − 视觉视口 ≥ 120px」恒成立,焦点闩锁
+         永远不释放 → 根壳永久停在收缩后的高度 → 屏幕下方留下大片空白,
+         且再也回不来。
+       · 旧写法还把根壳锚在布局视口顶部。iOS 为露出输入框会平移视觉视口
+         (offsetTop > 0),根壳顶部那段(顶栏)就跑到可见区之上,表现为
+         「页面被抬升上去」。
+     fixed + inset:0 让根壳恒等于布局视口:视觉视口永远是它的子集,无论
+     iOS 怎么平移,根壳都盖满屏幕 —— 底部不可能露白,与判定成功与否解耦。
+     这是 .contact-page 已经验证过的同一套模型(index.css 下方「整页框」组)。
+
+     注意:fixed 元素上的 height:100% 是相对**包含块**(初始包含块 = 视口)
+     解析的,但 inset:0 已经把高度定死,不再需要 height —— 子壳的 100% 也
+     相对本元素的 content box 解析,因此内边距让出的空间会被子壳正确继承。 */
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  /* 把内容框进视觉视口:
+       padding-top    = 视觉视口顶偏移(iOS 自动平移)
+       padding-bottom = 键盘高度
+     两者相减,内容区恰好等于视觉视口 [offsetTop, offsetTop + vv.height]。
+     键盘关闭时两值均为 0,与改动前逐像素一致(桌面端恒为 0)。 */
+  padding-top: var(--visible-vh-top, 0px);
+  padding-bottom: var(--keyboard-height, 0px);
+}
+
+html {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  height: 100%;
+  overflow: hidden;
+}
+
+input,
+button,
+textarea,
+select {
+  font-family: inherit;
+}
+
+/* 移动/平板(≤1024px)整体上调字号 token 一档:typography token 基准
+   (--text-base 13px)在手机/平板屏幕偏小(引入 token 前组件字号为 14-16px;
+   组件样式 328 处直接引用 var(--text-*),只调 body 无效),桌面端保持原 token */
+@media (max-width: 1024px) {
+  :root {
+    --text-xs: 12px;
+    --text-sm: 13px;
+    --text-base: 14px;
+    --text-md: 15px;
+    --text-lg: 17px;
+    --text-xl: 19px;
+    --text-2xl: 21px;
+    --text-3xl: 30px;
+  }
+}
+
+/* iOS Safari 会在聚焦 font-size < 16px 的文本输入控件时自动放大页面，
+   松开后不会自动缩回 100%，需要用户手动双指缩放复位。这里统一兜底：
+   移动/平板宽度下所有文本类输入控件强制 ≥16px，覆盖各组件内部更小的字号设置。
+   range/checkbox/radio/file 等非文本控件不触发该行为，排除以免影响原有视觉样式。 */
+@media (max-width: 1024px) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+button {
+  cursor: pointer;
+}
+
+/* 只有键盘焦点才画强调环:鼠标点击按钮/选项卡不应留下橙色实线边框。
+   文本框始终匹配 :focus-visible,行为与原先一致。 */
+input:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* 浮层容器由 useDialogA11y 以 tabIndex=-1 程序化聚焦(键盘用户进入浮层的第一站,
+   读屏随即播报 aria-label)。焦点环画在整个浮层外框上没有信息量,还会在
+   打开瞬间闪一圈 —— 内部可交互元素各自保留自己的 focus 样式。 */
+[role="dialog"]:focus,
+[role="alertdialog"]:focus {
+  outline: none;
+}
+
+/* ── 全屏浮层统一基础设施(iOS 键盘 / 视觉视口 / safe-area)────────────────────
+   · 高度跟随 visual viewport(--visible-vh,由 useKeyboardSafe 监听更新),
+     键盘弹起时随 --visible-vh 收缩,聚焦输入框不被吞;
+   · grid 居中 + 子元素 margin:auto:内容放得下时垂直居中,超高时 margin 塌缩
+     为 0 顶对齐、overlay 自身可滚到底 —— 既不裁顶、底部总能滚到;
+   · safe-area 内边距适配刘海 / Dynamic Island / Home Indicator。
+   组件侧 inline 样式只需保留对齐方式 / background / z-index / 自身 padding。 */
+
+/* Modal Overlay —— 全站 modal 的标准壳(App/Export/Profile/Quantizer 复用)。
+   关键:overlay 用 inset:0 盖满【整个布局视口】(不是 --visible-vh 视觉视口高)。
+   因为视觉视口总是布局视口的子集,iOS 26 键盘弹出自动滚动视觉视口(offsetTop>0)
+   时,视觉视口看到的仍是 overlay 内部 —— 白板在几何上不可能出现。
+
+   键盘弹出时还要把「居中区」缩到视觉视口内,否则 modal 仍会在整个布局视口里居中、
+   下半截落到键盘后面(Safari 不支持 viewport 的 interactive-widget,布局视口不会
+   自己收缩,只能靠 JS 变量):
+     padding-top    = visualViewport.offsetTop        → 内容区从视觉视口顶部开始
+     padding-bottom = 键盘高度(--keyboard-height) + 16 → 内容区到键盘上沿结束
+   两者相减,内容区恰好等于视觉视口高度减去 16px 上下留白,与内部 modal 的
+   `max-height: calc(var(--visible-vh) - 32px)` 完全吻合。键盘收起时两值均为 0,
+   与改动前逐像素一致。 */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  height: 100vh; /* 旧浏览器(不支持 inset/var())回退 */
+  height: 100dvh;
+  background: rgba(0, 0, 0, 0.45);
+  display: grid;
+  /* 行/列都锁成 1fr:auto 行会随内容长高,子元素的 max-height:100% 就解析到「长高后的
+     行」而非容器,约束失效;1fr 让行恒等于 overlay 内容区高度。 */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  /* overlay 不滚:超高内容由 modal 内部滚动容器处理 —— 键盘场景下 overlay 自身滚动
+     会被 iOS 自动滚动聚焦顶起,把 modal 挤出视口(白板元凶) */
+  overflow: hidden;
+  z-index: 1000;
+  backdrop-filter: blur(4px);
+  /* 内边距基数:组件可用 --overlay-pad 调整自己的留白(见 .quantizer-zoom),
+     但「让出视觉视口偏移 / 键盘高度 / safe-area」的表达式只在这里写一次 ——
+     组件重抄整套 max() 会与共享组产生隐式优先级,共享组调整时静默失效。
+     默认值走 var() 的 fallback 而不是在本组里声明,避免同权重声明靠源序决胜负。 */
+  padding: var(--overlay-pad, 16px);
+  padding-top: max(var(--overlay-pad, 16px), var(--visible-vh-top, 0px), env(safe-area-inset-top, 0px));
+  padding-right: max(var(--overlay-pad, 16px), env(safe-area-inset-right, 0px));
+  /* 键盘高度补偿:见上方注释。max() 保证键盘收起/无 visualViewport 时仍是基数 */
+  padding-bottom: max(
+    var(--overlay-pad, 16px),
+    calc(var(--keyboard-height, 0px) + var(--overlay-pad, 16px)),
+    env(safe-area-inset-bottom, 0px)
+  );
+  padding-left: max(var(--overlay-pad, 16px), env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+  /* 阻止滚动穿透:模态框上滑动不带动下层页面 */
+  overscroll-behavior: contain;
+}
+/* grid 居中容器里的标准子项:放得下居中,超高时由子元素自己滚动。
+   overlay 是 overflow:hidden(不让 overlay 自己滚,避免 iOS 自动滚动把它顶出视口),
+   所以子元素必须自带 max-height + 滚动兜底 —— 否则横屏 / 键盘弹起后可视高度不足时,
+   居中内容会上下同时溢出,顶部被裁且无法滚到(保存对话框、导出确认框都踩过)。 */
+.modal-overlay > * {
+  margin: auto;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* 其余全屏浮层(.contact / .access-modal / .admin-modal / .users-confirm /
+   .profile-confirm / .load-confirm / .my-beads-modal / .quantizer-zoom)
+   与 .modal-overlay 共享同一套「fixed + 布局视口 + 视觉视口内边距 + 自身滚动 + safe-area」基础。
+   注意:各组件 inline <style> 后加载,会覆盖这里的 padding 等声明 ——
+   组件侧已相应只保留自身差异;新加全屏浮层时必须同步加入本组与
+   useKeyboardSafe 的 OVERLAY_SELECTOR(mobileOverlayContract.test.js 会强制检查)。 */
+.admin-modal-overlay,
+.users-confirm-overlay,
+.profile-confirm-overlay,
+.load-confirm-overlay,
+.my-beads-modal-overlay,
+.auth-prompt-overlay,
+.logout-confirm-overlay,
+.ironing-studio-overlay,
+.quantizer-zoom,
+.editor-sheet-overlay,
+.access-modal-overlay {
+  position: fixed;
+  /* 同 .modal-overlay:盖满布局视口(inset:0),视觉视口滚动也不露白 */
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: var(--overlay-pad, 16px);
+  /* 与 .modal-overlay 同一套键盘补偿:顶部让出视觉视口偏移,底部让出键盘高度,
+     居中组(确认框 / 后台模态)才会落在键盘上方的可见区,而不是被键盘盖住下半截 */
+  padding-top: max(var(--overlay-pad, 16px), var(--visible-vh-top, 0px), env(safe-area-inset-top, 0px));
+  padding-right: max(var(--overlay-pad, 16px), env(safe-area-inset-right, 0px));
+  padding-bottom: max(
+    var(--overlay-pad, 16px),
+    calc(var(--keyboard-height, 0px) + var(--overlay-pad, 16px)),
+    env(safe-area-inset-bottom, 0px)
+  );
+  padding-left: max(var(--overlay-pad, 16px), env(safe-area-inset-left, 0px));
+}
+/* 个人资料页的退出登录 / 修改密码确认框:此前只在 index.css 共享组里出现,
+   组件没有任何自己的规则,导致遮罩没有底色(背后页面不变暗)。这里补上遮罩色与层级。 */
+.profile-confirm-overlay {
+  background: rgba(43, 36, 32, 0.45);
+  z-index: 1200;
+}
+
+/* 顶栏账号菜单的退出登录确认框:层级高于菜单本身(1200) */
+.logout-confirm-overlay {
+  background: rgba(43, 36, 32, 0.45);
+  z-index: 1300;
+}
+
+/* 高级熨烫工作室:全屏大画布。层级在导出面板(1000)之上、导出确认框(1200)
+   之下 —— 确认导出时确认框盖在工作室上,取消后用户直接回到工作室 */
+.ironing-studio-overlay {
+  background: rgba(43, 36, 32, 0.5);
+  z-index: 1190;
+}
+
+/* 居中组(确认框 / 后台模态):内容放得下居中、超高可滚到底 */
+.access-modal-overlay,
+.admin-modal-overlay,
+.users-confirm-overlay,
+.profile-confirm-overlay,
+.load-confirm-overlay,
+.my-beads-modal-overlay,
+.auth-prompt-overlay,
+.logout-confirm-overlay,
+.ironing-studio-overlay,
+.editor-sheet-overlay {
+  display: grid;
+  /* 与 .modal-overlay 同理:auto 行会随内容长高,子元素的高度约束全部失效;
+     锁成 1fr 后行恒等于 overlay 内容区(已扣掉键盘与 safe-area 内边距)。 */
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+.access-modal-overlay > *,
+.admin-modal-overlay > *,
+.users-confirm-overlay > *,
+.profile-confirm-overlay > *,
+.load-confirm-overlay > *,
+.my-beads-modal-overlay > *,
+.auth-prompt-overlay > *,
+.logout-confirm-overlay > *,
+.ironing-studio-overlay > * {
+  margin: auto;
+}
+/* 确认框类子元素自身没有高度上限:横屏 / 键盘弹起后可视高度不足时,
+   不加上限会上下同时溢出、顶部被裁且无法滚动(load-confirm 的方形预览尤其高)。 */
+.users-confirm-overlay > *,
+.profile-confirm-overlay > *,
+.load-confirm-overlay > *,
+.logout-confirm-overlay > *,
+.ironing-studio-overlay > * {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modal-content {
+  background: var(--bg-primary);
+  border-radius: var(--radius-card);
+  padding: 32px;
+  width: 100%;
+  max-width: 400px;
+  /* 上下 24px 边距 + 顶对齐:正常时居中偏上;超高时随 overlay 滚动,顶部不被裁、底部可到底 */
+  margin: 24px auto;
+  box-shadow: 0 20px 60px rgba(43, 36, 32, 0.18);
+  box-sizing: border-box;
+}
+/* 注册/登录弹窗滚动条 — 统一站点风格 */
+/* 手机(≤639px)全屏浮层打开时淡出画布底部工具栏 —— 工具栏是 fixed 定位,不受
+   overlay 的 inset:0 遮挡,会盖在 modal 底部按钮上方;桌面端工具栏是侧栏,不需要。
+   注意:`.my-beads-modal-overlay` 也要列进来,否则该页的编辑浮层底部按钮会被工具栏压住。 */
+body:has(.modal-overlay) .mobile-toolbar,
+body:has(.access-modal-overlay) .mobile-toolbar,
+body:has(.admin-modal-overlay) .mobile-toolbar,
+body:has(.users-confirm-overlay) .mobile-toolbar,
+body:has(.profile-confirm-overlay) .mobile-toolbar,
+body:has(.load-confirm-overlay) .mobile-toolbar,
+body:has(.my-beads-modal-overlay) .mobile-toolbar,
+body:has(.auth-prompt-overlay) .mobile-toolbar,
+body:has(.logout-confirm-overlay) .mobile-toolbar,
+body:has(.ironing-studio-overlay) .mobile-toolbar,
+body:has(.quantizer-zoom) .mobile-toolbar,
+body:has(.editor-sheet-overlay) .mobile-toolbar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+@media (max-width: 480px) {
+  .modal-content {
+    padding: 24px 20px;
+  }
+}
+
+/* Save Dialog (global — used by both desktop and mobile layouts) */
+.save-dialog {
+  background: var(--bg-primary);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  width: 360px;
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 8px 40px rgba(43, 36, 32, 0.18);
+}
+.save-dialog h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+.save-dialog label {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: -4px;
+}
+.save-dialog input {
+  padding: 10px 12px;
+  border: 2px solid var(--border-color);
+  border-radius: 8px;
+  font-size: 16px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+.save-dialog input:focus {
+  border-color: var(--accent);
+  outline: none;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow-card);
+}
+.save-dialog-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 4px;
+}
+/* 匿名用户保存作品时的注册软引导(紧贴保存按钮下方,不打断保存流程) */
+.save-local-hint {
+  border-top: 1px dashed var(--border-color);
+  padding-top: 12px;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.save-local-hint p {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.save-local-hint .link-btn {
+  align-self: flex-start;
+  font-size: var(--text-xs);
+}
+
+/* Form Styles */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 2px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus {
+  border-color: var(--accent);
+}
+
+.form-group input.error {
+  border-color: var(--error);
+}
+
+.form-group .error-message {
+  color: var(--error);
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.form-group .hint {
+  color: var(--text-muted);
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s;
+  border: 2px solid transparent;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px var(--shadow-md);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-primary:disabled {
+  background: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  background: transparent;
+  border-color: var(--border-color);
+  color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  background: var(--bg-secondary);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+
+.btn-full {
+  width: 100%;
+}
+
+/* Tab Styles */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--bg-tertiary);
+  border-radius: 8px;
+}
+
+.tab {
+  flex: 1;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+
+.tab.active {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  box-shadow: 0 2px 4px var(--shadow);
+}
+
+.tab:hover:not(.active) {
+  color: var(--text-primary);
+}
+
+/* Utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Gallery & Tutorials Pages
+   这些是「整页滚动」的页面:外层 .app 固定 100vh + overflow:hidden,
+   页面本身必须自带滚动容器,否则超出视口的内容会被直接裁掉
+   (图纸详情页的颜色清单曾因此完全不可见)。 */
+.gallery-page,
+.tutorials-page,
+.content-page,
+.faq-page {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.template-card,
+.work-card {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* ==================== Layout Styles ==================== */
+
+.app {
+  /* 根壳(#root)已用 fixed + inset:0 定高并让出键盘内边距,子壳只需继承
+     其内容区高度(100%)。子壳绝不能再按 --vh 或视觉视口自行定高 ——
+     一旦两处公式出现分歧就会互相裁切,那正是历次白板/空白带的来源。 */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.header {
+  /* 固定在视觉视口顶部,而不是布局视口顶部:fixed 元素的包含块是初始包含块,
+     不受 #root 内边距影响。iOS 键盘弹起会平移视觉视口(offsetTop > 0),
+     只写 top:0 会让顶栏留在布局视口顶部 —— 跑到可见区之上,被「抬升」掉。 */
+  position: fixed;
+  top: var(--visible-vh-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 100;
+  flex-shrink: 0;
+  height: 60px;
+}
+
+/* ── 常驻界面元素跟随视觉视口 ──────────────────────────────────────────
+   #root 的内边距把**文档流内**的内容框进了视觉视口,但 position: fixed 的
+   元素包含块是初始包含块,完全不理会 #root 的内边距 —— 它们仍以布局视口
+   定位。键盘弹起时布局视口底部在键盘后面、iOS 平移视觉视口时顶部又跑到
+   可见区之上,于是顶栏被「抬升」掉、工具栏被键盘盖住。
+
+   这三处是全站仅有的常驻 fixed chrome(其余 fixed 都是浮层,由共享浮层组
+   统一处理)。补偿表达式集中在这里,组件 CSS 不再各写一份。 */
+.header {
+  /* 顶栏贴视觉视口顶部(iOS 自动平移时跟随下移) */
+  top: var(--visible-vh-top, 0px);
+}
+
+.mobile-toolbar {
+  /* 工具栏贴视觉视口底部(让出键盘高度) */
+  bottom: var(--keyboard-height, 0px);
+}
+
+.mobile-color-palette {
+  /* 色卡条叠在工具栏之上,同样让出键盘高度。--mobile-toolbar-h 已含
+     safe-area,不再叠加 env(safe-area-inset-bottom)。 */
+  bottom: calc(var(--mobile-toolbar-h, 100px) + var(--keyboard-height, 0px));
+}
+
+/* Toast 容器底部偏移:桌面贴底;手机/平板的画布页抬到工具栏与色卡之上。
+   键盘补偿只在这里写一次,组件 CSS 只读取变量。 */
+:root {
+  --toast-bottom-offset: max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+}
+body:has(.mobile-toolbar) {
+  --toast-bottom-offset: calc(var(--mobile-toolbar-h, 100px) + var(--keyboard-height, 0px) + 12px);
+}
+/* 图纸编辑器(/editor):底部操作台同样写 --mobile-toolbar-h,
+   toast 抬升与画布页同一套变量,避免盖住用色行与工具行 */
+body:has(.editor-console) {
+  --toast-bottom-offset: calc(var(--mobile-toolbar-h, 100px) + var(--keyboard-height, 0px) + 12px);
+}
+@media (max-width: 1024px) {
+  body:has(.mobile-color-palette) {
+    --toast-bottom-offset: calc(
+      var(--mobile-toolbar-h, 100px) +
+      var(--mobile-palette-h, 0px) +
+      var(--keyboard-height, 0px) +
+      12px
+    );
+  }
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  /* 给顶栏让位(60px)。不要再叠加 --visible-vh-top:#root 的内边距已经让内容
+     从视觉视口顶部开始,这里只需让出顶栏自身的高度。 */
+  margin-top: 60px;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.workspace {
+  flex: 1;
+  display: flex;
+  gap: 0;
+  overflow: visible;
+  min-height: 0;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.left-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.right-sidebar {
+  width: auto;
+  overflow: visible;
+}
+
+.canvas-area {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--bg-secondary);
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ── 全站滚动条:细、半透明,跟随暖色令牌 ─────────────────────
+   统一替代各组件各自的 8px/6px/4px 粗亮滚动条。颜色只取
+   --text-muted 的低透明度版本,滑块悬停时略微加深,仍不抢内容。 */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-size);
+  height: var(--scrollbar-size);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  /* 先给受限环境一个纯色回退,再使用 color-mix 令牌 */
+  background: rgba(163, 150, 138, 0.26);
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(163, 150, 138, 0.44);
+  background: var(--scrollbar-thumb-hover);
+}
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .workspace {
+    flex-direction: column;
+    align-items: center;
+  }
+  .sidebar {
+    width: 100%;
+    max-width: 500px;
+  }
+}
+
+/* Mobile Layout */
+.mobile-layout .header {
+  position: relative;
+}
+
+.mobile-layout {
+  /* 高度由 #root 统一决定(见 #root 注释):根壳已用 max() 覆盖到视觉视口底部,
+     这里只继承。此前在此叠加的 min-height: --visible-vh-top + --visible-vh 会被
+     #root 的 overflow:hidden 裁掉,等于从未生效,只是把父子尺寸矛盾藏进了裁切。
+     100svh 回退保留给不支持 --vh 的场景(JS 未执行时)。 */
+  height: 100svh;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 移动端基础样式 */
+@media (max-width: 640px) {
+  html {
+    font-size: 14px;
+  }
+
+  body {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* 禁用双击缩放 */
+  * {
+    touch-action: manipulation;
+  }
+}
+
+/* 平板适配 */
+@media (min-width: 641px) and (max-width: 1024px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+/* 桌面端 */
+@media (min-width: 1025px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+/* 隐藏桌面侧边栏在移动端 */
+@media (max-width: 1024px) {
+  .left-sidebar,
+  .right-sidebar {
+    display: none !important;
+  }
+}
+
+/* 画布画面：底部为工具栏 + 色卡收起条留空间。
+   工具栏高度由 MobileToolbar 实测写入 --mobile-toolbar-h(选区操作条出现时会变高),
+   画布底部留白跟随它 + 色卡条高度,避免操作条盖住画布下缘。 */
+.mobile-canvas-area {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  overflow: auto;
+  padding: 8px;
+  padding-bottom: calc(8px + 64px + max(0px, var(--mobile-toolbar-h, 100px) - 100px));
+}
+
+/* 平板(640–1023px)：底部工具栏更大、色卡条更高，为画布预留更大底部空间 */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .mobile-canvas-area {
+    padding: 12px;
+    padding-bottom: calc(8px + 172px + max(0px, var(--mobile-toolbar-h, 124px) - 124px));
+  }
+}
+
+/* 图库 / 教程页面在移动端的容器：占满 header 和底部工具栏之间的空间，自行滚动 */
+.mobile-page-area {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* 移动端内容页已被 .mobile-page-area 包裹并滚动,
+   内层再滚动会形成「滚动套滚动」—— 手指在里面滑不动外层,体验很差。 */
+.mobile-page-area > .content-page {
+  overflow: visible;
+  flex: none;
+}
+/* 常见问题页同理:移动端由 .mobile-page-area 滚动,FAQ 自身不再套一层滚动。 */
+.mobile-page-area > .faq-page {
+  overflow: visible;
+  flex: none;
+}
+/* 个人中心同理:桌面端 .profile-page 自己滚动,移动端已被 .mobile-page-area
+   包住,内层再滚一次同样滑不动。 */
+.mobile-page-area > .profile-page {
+  overflow: visible;
+  flex: none;
+  /* 这里不能再靠 flex 撑高(改成 none 了),但 .profile-page 自带 --bg-secondary
+     底色。短内容(比如只收藏了几张图)时它停在内容高度就结束,下方由没有背景的
+     .mobile-page-area 透出 body 的 --bg-primary,两段底色在页面底部形成一条硬边。
+     min-height:100% 让页面至少盖满滚动容器,底色一直铺到真正的页面底部。 */
+  min-height: 100%;
+}
+
+/* 公开分享页与个人中心同一处境:桌面端 .share-page 自己滚动,
+   移动端滚动交给 .mobile-page-area。页面自带 --bg-primary 底色,
+   min-height:100% 保证短内容也不在底部露硬边。 */
+.mobile-page-area > .share-page {
+  overflow: visible;
+  flex: none;
+  min-height: 100%;
+}
+
+/* ── 后台门禁(AdminGate,AdminPanel 与 /admin/dashboard 共用) ── */
+.admin-gate-page {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 32px 48px;
+  font-size: var(--text-base);
+}
+
+.admin-gate {
+  max-width: 420px;
+  margin: 40px auto;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+
+.admin-gate svg {
+  margin: 0 auto;
+}
+.admin-gate h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+.admin-gate p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.admin-gate-btn {
+  align-self: center;
+  border: none;
+  border-radius: 8px;
+  height: 36px;
+  padding: 0 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-gate-btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+.admin-gate-btn.primary:hover {
+  background: var(--accent-hover);
+}
+.admin-gate-btn.secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+.admin-gate-btn.secondary:hover {
+  background: var(--bg-hover);
+}
+.admin-gate-btn.danger {
+  background: var(--error);
+  color: #fff;
+}
+.admin-gate-btn.danger:hover {
+  opacity: 0.9;
+}
+
+.admin-gate-confirm {
+  width: min(400px, 100%);
+  margin: auto;
+  background: var(--bg-primary);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(43, 36, 32, 0.18);
+}
+.admin-gate-confirm h3 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.admin-gate-confirm p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+.admin-gate-confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+/* ── /admin/dashboard 管理概览 ─────────────────────────────── */
+.adash {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 20px 32px 48px;
+  font-size: var(--text-base);
+}
+
+.adash-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.adash-header h1 {
+  margin: 0 0 4px;
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+.adash-header p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.adash-header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.adash-btn {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  height: 36px;
+  padding: 0 16px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
+}
+.adash-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--accent);
+  color: var(--accent-hover);
+}
+.adash-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.adash-btn.ghost {
+  background: var(--bg-primary);
+}
+.adash-btn.small {
+  height: 28px;
+  padding: 0 12px;
+  font-size: var(--text-xs);
+}
+
+.adash-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--error-border);
+  background: var(--error-bg);
+  color: var(--error);
+  border-radius: var(--radius-card);
+  font-size: var(--text-sm);
+}
+
+.adash-card {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-card);
+  padding: 18px 20px 20px;
+  margin-bottom: 16px;
+}
+.adash-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.adash-card-head h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+}
+.adash-total {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.adash-subtitle {
+  margin: 0 0 10px;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-secondary);
+}
+.adash-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+.adash-ok {
+  margin: 0;
+  color: var(--secondary-accent-hover);
+  font-size: var(--text-sm);
+}
+
+.adash-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 10px;
+}
+.adash-kpis.compact {
+  margin-bottom: 12px;
+}
+.adash-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+}
+.adash-kpi.accent {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.adash-kpi.ok {
+  border-color: var(--secondary-accent);
+  background: rgba(74, 155, 142, 0.08);
+}
+.adash-kpi.warn {
+  border-color: var(--warning-border);
+  background: var(--warning-bg);
+}
+.adash-kpi-value {
+  font-size: var(--text-3xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.adash-kpi-label {
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+.adash-kpi-hint {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.adash-grid-2,
+.adash-grid-3 {
+  display: grid;
+  gap: 16px;
+}
+.adash-grid-2 > .adash-card,
+.adash-grid-3 > .adash-card {
+  margin-bottom: 0;
+}
+.adash-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+.adash-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin-top: 16px;
+}
+
+/* 注册趋势图(recharts):容器给定高度,ResponsiveContainer 按宽度自适应 */
+.adash-chart {
+  width: 100%;
+  height: 240px;
+}
+.adash-chart-legend {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+.adash-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  box-shadow: var(--shadow-md);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+.adash-tip-date {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-semibold);
+}
+.adash-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.adash-tip-row i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+.adash-tip-row i.email {
+  background: var(--accent);
+}
+.adash-tip-row i.username {
+  background: var(--secondary-accent);
+}
+.adash-tip-row b {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.adash-tip-row.total {
+  border-top: 1px solid var(--border-color);
+  padding-top: 3px;
+  color: var(--text-primary);
+}
+.adash-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+.adash-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.adash-legend-item.muted {
+  color: var(--text-muted);
+}
+
+/* 分布条 */
+.adash-dist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.adash-dist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.adash-dist-label {
+  flex: 0 0 auto;
+  max-width: 45%;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adash-dist-track {
+  flex: 1 1 auto;
+  min-width: 24px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+.adash-dist-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.adash-dist-count {
+  flex: 0 0 auto;
+  min-width: 28px;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.adash-dist-footnote {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+/* 列表(最近注册 / 未回复留言) */
+.adash-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.adash-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.adash-list-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adash-list-time {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.adash-badge {
+  flex: 0 0 auto;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 10px;
+  white-space: nowrap;
+}
+.adash-badge.email {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+}
+.adash-badge.username {
+  border-color: var(--secondary-accent);
+  color: var(--secondary-accent-hover);
+  background: rgba(74, 155, 142, 0.1);
+}
+.adash-badge.warn {
+  border-color: var(--warning-border);
+  color: var(--warning);
+  background: var(--warning-bg);
+}
+
+/* 热门模板 */
+.adash-tops {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adash-tops li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.adash-thumb {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  overflow: hidden;
+}
+.adash-thumb canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.adash-top-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.adash-top-name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adash-top-meta {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+.adash-top-count {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 内容健康检查 */
+.adash-issues {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.adash-issues li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--warning);
+}
+.adash-issues li.info {
+  border-left-color: var(--secondary-accent);
+}
+.adash-issue-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.adash-issue-name {
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+.adash-issue-samples {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adash-issue-count {
+  flex: 0 0 auto;
+  min-width: 32px;
+  color: var(--text-primary);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.adash-link {
+  border: none;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.adash-link:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+/* 快捷入口 */
+.adash-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.adash-quick-item {
+  border: 1px solid var(--border-color);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-family: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.adash-quick-item:hover {
+  border-color: var(--accent);
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+}
+.adash-quick-item.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.adash-quick-item.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .adash,
+  .admin-gate-page {
+    padding: 16px 14px 40px;
+  }
+  .adash-kpi-value {
+    font-size: var(--text-2xl);
+  }
+  .adash-chart {
+    height: 190px;
+  }
+}
+
+/* Left Sidebar Layout */
+.left-sidebar-top {
+  flex-shrink: 0;
+}
+
+.left-sidebar-bottom {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border-color);
+  margin: 8px 0;
+  flex-shrink: 0;
+}
+
+/* Tools drawer in sidebar context */
+.tools-drawer {
+  flex-shrink: 0;
+}
+
+/* Palette drawer in sidebar context */
+.right-sidebar .palette-drawer {
+  height: 100%;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   桌面端(≥1025px)字体与排版打磨
+   Windows 上微软雅黑渲染粗糙:正文改用思源黑体(Noto Sans SC),
+   标题/品牌/强调用霞鹜文楷(LXGW WenKai,手作艺术感,契合拼豆创作)。
+   移动端(≤1024px)保持系统字体栈,完全不受影响。
+   ───────────────────────────────────────────────────────────── */
+@media (min-width: 1025px) {
+  body {
+    font-family: "Noto Sans SC", var(--font-sans);
+    letter-spacing: 0.01em;
+  }
+  /* 标题 / 品牌 / 强调文本 → 霞鹜文楷 */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  .logo-text,
+  .nav-link,
+  .admin-title,
+  .admin-card h3,
+  .template-name,
+  .work-name,
+  .section-title,
+  .save-dialog h3,
+  .modal-content .auth-header h2 {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+  /* 数字密集场景:尺寸 / 色号 / 百分比 / 统计 → 表格数字对齐 */
+  .canvas-info,
+  .info-size,
+  .info-scale,
+  .template-size,
+  .color-stats,
+  .palette-count,
+  .admin-template-sub,
+  .admin-category-id,
+  .tools-grid-size {
+    font-variant-numeric: tabular-nums;
+  }
+  /* 字体平滑(Windows 上改善抗锯齿) */
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+}

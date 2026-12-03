@@ -1,0 +1,221 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  adminCreateAccessCards,
+  adminExtendAccessCard,
+  adminListAccessCards,
+  adminSetAccessCardStatus,
+} from '../services/accessCardService'
+import './CardManager.css'
+
+function displayDate(value, t) {
+  if (!value) return t('admin.cards.neverActivated')
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  try {
+    return date.toLocaleString()
+  } catch {
+    return String(value)
+  }
+}
+
+function isExpired(expiresAt) {
+  return !expiresAt || new Date(expiresAt).getTime() <= Date.now()
+}
+
+/** 后台「卡密管理」标签页:生成、查看、停用/启用、延长时长。 */
+export default function CardManager() {
+  const { t } = useTranslation()
+  const [cards, setCards] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [count, setCount] = useState(10)
+  const [days, setDays] = useState(7)
+  const [prefix, setPrefix] = useState('PD')
+  const [note, setNote] = useState('')
+  const [generated, setGenerated] = useState([])
+
+  const load = useCallback(async () => {
+    setLoading(true)
+    setError('')
+    const result = await adminListAccessCards()
+    if (result.ok && result.cards) setCards(result.cards)
+    else setError(result.message || t('admin.cards.loadFailed'))
+    setLoading(false)
+  }, [t])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  const handleGenerate = async event => {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    setMessage('')
+    setGenerated([])
+    const result = await adminCreateAccessCards({
+      count: Number(count),
+      days: Number(days),
+      note,
+      prefix,
+    })
+    if (result.ok) {
+      const codes = result.codes || []
+      setGenerated(codes)
+      setMessage(t('admin.cards.generateSuccess', { count: codes.length }))
+      await load()
+    } else {
+      setError(result.message || t('admin.cards.actionFailed'))
+    }
+    setBusy(false)
+  }
+
+  const handleToggle = async card => {
+    setBusy(true)
+    setError('')
+    setMessage('')
+    const next = card.status === 'active' ? 'disabled' : 'active'
+    const result = await adminSetAccessCardStatus(card.code, next)
+    if (result.ok) {
+      setMessage(`${card.code}: ${t(next === 'active' ? 'admin.cards.enable' : 'admin.cards.disable')}`)
+      await load()
+    } else {
+      setError(result.message || t('admin.cards.actionFailed'))
+    }
+    setBusy(false)
+  }
+
+  const handleExtend = async (card, amount) => {
+    setBusy(true)
+    setError('')
+    setMessage('')
+    const result = await adminExtendAccessCard(card.code, amount)
+    if (result.ok) {
+      setMessage(t('admin.cards.extendSuccess', { code: card.code, days: amount }))
+      await load()
+    } else {
+      setError(result.message || t('admin.cards.actionFailed'))
+    }
+    setBusy(false)
+  }
+
+  const handleCopyAll = async () => {
+    const text = generated.join('\n')
+    if (!text || !navigator.clipboard?.writeText) return
+    try {
+      await navigator.clipboard.writeText(text)
+      setMessage(t('admin.cards.copied'))
+    } catch {
+      setError(t('admin.cards.copyFailed'))
+    }
+  }
+
+  return (
+    <div className="card-manager">
+      <h3>{t('admin.cards.title')}</h3>
+      <p className="card-manager-hint">{t('admin.cards.subtitle')}</p>
+
+      <form className="card-manager-form" onSubmit={handleGenerate}>
+        <label>
+          {t('admin.cards.count')}
+          <input type="number" min="1" max="200" value={count} onChange={e => setCount(e.target.value)} />
+        </label>
+        <label>
+          {t('admin.cards.days')}
+          <input type="number" min="1" max="3650" value={days} onChange={e => setDays(e.target.value)} />
+        </label>
+        <label>
+          {t('admin.cards.prefix')}
+          <input value={prefix} onChange={e => setPrefix(e.target.value)} maxLength={8} />
+        </label>
+        <label className="card-manager-wide">
+          {t('admin.cards.note')}
+          <input value={note} onChange={e => setNote(e.target.value)} placeholder={t('admin.cards.noteHint')} />
+        </label>
+        <button className="admin-btn" type="submit" disabled={busy}>
+          {busy ? t('admin.cards.generating') : t('admin.cards.generate')}
+        </button>
+      </form>
+
+      {generated.length > 0 && (
+        <div className="card-manager-generated">
+          <div className="card-manager-generated-head">
+            <strong>{t('admin.cards.generatedTitle')}</strong>
+            <button className="admin-btn secondary" onClick={handleCopyAll}>{t('admin.cards.copyAll')}</button>
+          </div>
+          <textarea readOnly value={generated.join('\n')} rows={Math.min(12, generated.length)} />
+        </div>
+      )}
+
+      {(message || error) && (
+        <p className={error ? 'card-manager-error' : 'card-manager-message'}>{error || message}</p>
+      )}
+
+      <div className="card-manager-list-head">
+        <strong>{t('admin.cards.listTitle')}</strong>
+        <button className="admin-btn secondary" onClick={load} disabled={loading}>
+          {loading ? '…' : t('admin.cards.refresh')}
+        </button>
+      </div>
+
+      {loading ? (
+        <p className="card-manager-hint">{t('admin.cards.loading')}</p>
+      ) : cards.length === 0 ? (
+        <p className="card-manager-hint">{t('admin.cards.empty')}</p>
+      ) : (
+        <div className="card-manager-scroll">
+          <table className="card-manager-table">
+            <thead>
+              <tr>
+                <th>{t('admin.cards.code')}</th>
+                <th>{t('admin.cards.duration')}</th>
+                <th>{t('admin.cards.status')}</th>
+                <th>{t('admin.cards.activatedAt')}</th>
+                <th>{t('admin.cards.expiresAt')}</th>
+                <th>{t('admin.cards.redeemedCount')}</th>
+                <th>{t('admin.cards.note')}</th>
+                <th>{t('admin.cards.actions')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cards.map(card => (
+                <tr key={card.code}>
+                  <td><code>{card.code}</code></td>
+                  <td>{card.durationDays}{t('admin.cards.daysUnit')}</td>
+                  <td>
+                    <span className={card.status === 'active' ? 'card-status active' : 'card-status'}>
+                      {t(card.status === 'active' ? 'admin.cards.active' : 'admin.cards.disabledStatus')}
+                    </span>
+                    {card.status === 'active' && isExpired(card.expiresAt) && (
+                      <span className="card-status expired">· {t('admin.cards.expired')}</span>
+                    )}
+                  </td>
+                  <td>{displayDate(card.activatedAt, t)}</td>
+                  <td>{displayDate(card.expiresAt, t)}</td>
+                  <td>{card.redeemedCount ?? 0}</td>
+                  <td>{card.note || '—'}</td>
+                  <td>
+                    <div className="card-manager-actions">
+                      <button className="admin-btn secondary" disabled={busy} onClick={() => handleToggle(card)}>
+                        {t(card.status === 'active' ? 'admin.cards.disable' : 'admin.cards.enable')}
+                      </button>
+                      <button className="admin-btn secondary" disabled={busy} onClick={() => handleExtend(card, 7)}>
+                        {t('admin.cards.extend', { days: 7 })}
+                      </button>
+                      <button className="admin-btn secondary" disabled={busy} onClick={() => handleExtend(card, 30)}>
+                        {t('admin.cards.extend', { days: 30 })}
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+
+  <!--
+    说明:
+    - 本文件是给 Google/Bing/搜狗/360 等通用搜索引擎的标准 sitemap,只使用
+      sitemaps.org 与 xhtml 命名空间。此前混入的百度移动扩展
+      (xmlns:mobile 与 mobile 扩展标记)会让 Google 报「命名空间不正确」,
+      已拆分到构建时生成的 /sitemap-baidu.xml(只提交给百度平台)。
+    - 本站为自适应(响应式)站点,PC 与移动端同一套 URL;Baidu 变体里每页标注
+      type=pc,mobile,无需再走「移动适配」工具提交对应关系。
+    - 语言声明只保留 zh-CN 与 x-default:`?lang=en|ja|ko` 是界面语言偏好,
+      同一份静态 HTML 服务所有语言,声明成语言变体会让抓取端看到
+      「中文内容 + 英文 alternate」,与 canonical 自相矛盾。
+    - Google 会忽略 priority/changefreq,保留仅为兼容百度/搜狗/360 的读取。
+    - 静态页 lastmod 由构建脚本按 git 提交历史自动推导(scripts/sitemap-lastmod.mjs);
+      此处的值是查不到历史时(浅克隆/无 git 环境)的兜底,不需要手工维护。
+  -->
+
+  <!-- 首页(画布工具) — SEO 头信息与结构化数据于 2026-10-12 更新;2026-11-09 正文补充分享能力 -->
+  <url>
+    <loc>https://tangnotes.site/</loc>
+    <lastmod>2026-11-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/"/>
+  </url>
+
+  <!-- 图库 — 模板内容库 -->
+  <url>
+    <loc>https://tangnotes.site/gallery</loc>
+    <lastmod>2026-10-12</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/gallery"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/gallery"/>
+  </url>
+
+  <!-- 教程 — 四语言教程内容 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials</loc>
+    <lastmod>2026-10-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials"/>
+  </url>
+
+  <!-- 图片转拼豆工具页 — 承接「图片转拼豆」「图片转拼豆图纸」等核心搜索词 -->
+  <url>
+    <loc>https://tangnotes.site/create/image</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/create/image"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/create/image"/>
+  </url>
+
+  <!-- 常见问题 — 使用、导出、色号与商用范围;四语言正文 -->
+  <url>
+    <loc>https://tangnotes.site/faq</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/faq"/>
+  </url>
+
+  <!-- 品牌色卡对照总览 — 六大品牌色号与色值 -->
+  <url>
+    <loc>https://tangnotes.site/colors</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/colors"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/colors"/>
+  </url>
+
+  <!-- 各品牌色卡对照表 — 承接「<品牌> 色号对照表」长尾词 -->
+  <url>
+    <loc>https://tangnotes.site/colors/coco</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/colors/coco"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/colors/coco"/>
+  </url>
+  <url>
+    <loc>https://tangnotes.site/colors/mard</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/colors/mard"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/colors/mard"/>
+  </url>
+  <url>
+    <loc>https://tangnotes.site/colors/mard291</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/colors/mard291"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/colors/mard291"/>
+  </url>
+  <url>
+    <loc>https://tangnotes.site/colors/perler</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/colors/perler"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/colors/perler"/>
+  </url>
+  <url>
+    <loc>https://tangnotes.site/colors/hama</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/colors/hama"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/colors/hama"/>
+  </url>
+  <url>
+    <loc>https://tangnotes.site/colors/artkal</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/colors/artkal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/colors/artkal"/>
+  </url>
+
+  <!-- 熨烫温度对照 — 中文单语(表格取自中文教程),不提供 ?lang= 变体 -->
+  <url>
+    <loc>https://tangnotes.site/ironing</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- 豆子数量计算器 — 四语言界面,公式与用量表 -->
+  <url>
+    <loc>https://tangnotes.site/bead-calculator</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/bead-calculator"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/bead-calculator"/>
+  </url>
+
+  <!-- 拼豆图案 — 中文单语,按题材汇总图案入口 -->
+  <url>
+    <loc>https://tangnotes.site/bead-patterns</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 像素画生成器 — 中文单语落地页 -->
+  <url>
+    <loc>https://tangnotes.site/pixel-art</loc>
+    <lastmod>2026-11-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 隐私政策 — 正文写死在 LegalPages.jsx 里,只有中文,不提供 ?lang= 变体。
+       页面内 hreflang 也只声明 zh-CN 与 x-default;此处保持一致,否则 sitemap
+       声明四种语言、页面只认一种,两边互相矛盾会被判为 hreflang 组无效。 -->
+  <url>
+    <loc>https://tangnotes.site/privacy</loc>
+    <lastmod>2026-10-12</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <!-- 服务条款 — 同上,中文单语 -->
+  <url>
+    <loc>https://tangnotes.site/terms</loc>
+    <lastmod>2026-10-12</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <!-- 教程文章:什么是拼豆 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/what-is-bead</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/what-is-bead"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/what-is-bead"/>
+  </url>
+
+  <!-- 教程文章:基础工具介绍 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/basic-tools</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/basic-tools"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/basic-tools"/>
+  </url>
+
+  <!-- 教程文章:第一个作品：制作爱心 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/first-project</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/first-project"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/first-project"/>
+  </url>
+
+  <!-- 教程文章:品牌全解析 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/brands-guide</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/brands-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/brands-guide"/>
+  </url>
+
+  <!-- 教程文章:温度与手法 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/ironing-technique</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/ironing-technique"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/ironing-technique"/>
+  </url>
+
+  <!-- 教程文章:双面烫标准流程 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/double-sided-ironing</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/double-sided-ironing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/double-sided-ironing"/>
+  </url>
+
+  <!-- 教程文章:翻车急救手册 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/ironing-rescue</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/ironing-rescue"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/ironing-rescue"/>
+  </url>
+
+  <!-- 教程文章:为什么会翘曲 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/why-warping</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/why-warping"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/why-warping"/>
+  </url>
+
+  <!-- 教程文章:压重定型法 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/weight-pressing</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/weight-pressing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/weight-pressing"/>
+  </url>
+
+  <!-- 教程文章:大图胶带法 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/tape-method</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/tape-method"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/tape-method"/>
+  </url>
+
+  <!-- 教程文章:颜色选择原则 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/color-principles</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/color-principles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/color-principles"/>
+  </url>
+
+  <!-- 教程文章:阴影与高光 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/shadow-highlight</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/shadow-highlight"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/shadow-highlight"/>
+  </url>
+
+  <!-- 教程文章:图片转图纸 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/image-to-pattern</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/image-to-pattern"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/image-to-pattern"/>
+  </url>
+
+  <!-- 教程文章:大图分区拼接 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/large-grid-joining</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/large-grid-joining"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/large-grid-joining"/>
+  </url>
+
+  <!-- 教程文章:渐变实现 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/gradient-technique</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/gradient-technique"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/gradient-technique"/>
+  </url>
+
+  <!-- 教程文章:多品牌混用 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/multi-brand-mix</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/multi-brand-mix"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/multi-brand-mix"/>
+  </url>
+
+  <!-- 教程文章:冷却定型流程 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/cooling-shaping</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/cooling-shaping"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/cooling-shaping"/>
+  </url>
+
+  <!-- 教程文章:展示与保存 -->
+  <url>
+    <loc>https://tangnotes.site/tutorials/display-storage</loc>
+    <lastmod>2026-11-10</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/tutorials/display-storage"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tangnotes.site/tutorials/display-storage"/>
+  </url>
+
+</urlset>

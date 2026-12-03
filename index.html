@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <!-- 不预连接 Supabase 直连域名:生产环境 REST/Storage 全走同源 /sb 代理,
+       预连接只会让移动端多一次用不上的 TLS 握手;本地开发直连时浏览器自会连接。 -->
+  <meta charset="UTF-8" />
+  <!-- JS 一启动就显示骨架(见文件末尾的 #boot-skeleton);无 JS 时不加类,骨架保持隐藏。 -->
+  <script>document.documentElement.classList.add("js-booting")</script>
+  <!-- 部署后旧 HTML 可能仍引用已被删除的 /assets/<hash>:
+       浏览器缓存/恢复的旧标签页会拿到 404 的入口 JS 或惰性 chunk,表现为白屏。
+       这里捕获资源错误,自动带 _r 重新加载一次换到最新 HTML。
+       只自动重载一次(URL 已带 _r 或本标签页已重载过就停),避免慢网/无痕模式下
+       反复刷新导致「一直在加载」;15 秒仍停在骨架则显示手动重试按钮。 -->
+  <script>
+    (function () {
+      var DONE_KEY = 'bead_studio_asset_reload_done'
+      function forceReload() {
+        try {
+          var u = new URL(location.href)
+          u.searchParams.set('_r', String(Date.now()))
+          location.replace(u.toString())
+        } catch (e) {
+          location.reload()
+        }
+      }
+      function reloadOnce() {
+        try {
+          if (new URL(location.href).searchParams.has('_r')) return
+        } catch (e) { /* 忽略 */ }
+        try {
+          if (sessionStorage.getItem(DONE_KEY)) return
+          sessionStorage.setItem(DONE_KEY, '1')
+        } catch (e) {
+          // 无痕模式/禁用存储:用内存标记 + URL 上的 _r 双重防循环
+          if (window.__beadAssetReloaded) return
+          window.__beadAssetReloaded = true
+        }
+        forceReload()
+      }
+      window.__beadRetry = forceReload
+      window.addEventListener('error', function (e) {
+        var t = e.target
+        if (!t) return
+        var url = t.src || t.href || ''
+        if ((t.tagName === 'SCRIPT' || t.tagName === 'LINK') && url.indexOf('/assets/') !== -1) reloadOnce()
+      }, true)
+      window.addEventListener('unhandledrejection', function (e) {
+        var m = String((e.reason && (e.reason.message || e.reason)) || '')
+        if (/dynamically imported module|Importing a module script failed|module script failed|ChunkLoadError/i.test(m)) reloadOnce()
+      })
+      // 慢网/入口脚本静默失败:只展示手动重试按钮,不再自动刷新 —— 自动刷新会在
+      // 弱网下反复重启加载,表现就是「点击结果页一直加载中」。
+      // 注意不要等 DOMContentLoaded:延迟的 module 脚本会拖住它,定时器要立即开始。
+      setTimeout(function () {
+        try {
+          var btn = document.getElementById('boot-retry')
+          if (btn && document.getElementById('boot-skeleton') && !document.querySelector('.app')) {
+            btn.hidden = false
+          }
+        } catch (e) { /* 忽略 */ }
+      }, 15000)
+    })()
+  </script>
+  <!-- 主题防白闪:首帧绘制前同步解析 bead_studio_settings.themeMode(缺省/非法 = system,
+       未登录用户没有偏好入口,恒为 system),把 data-theme 与 color-scheme 写到 <html> 上。
+       判定规则与 src/utils/theme.js 严格一致(两处无共享代码,改动必须同步);
+       暗色令牌全部挂在 index.css 的 [data-theme='dark'] 选择器下。
+       theme-color(移动端地址栏色)见下方「浏览器 / PWA」段,运行时由 theme.js 按主题改写。 -->
+  <script>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('bead_studio_settings') || '{}')
+        var m = s.themeMode === 'light' || s.themeMode === 'dark' ? s.themeMode : 'system'
+        var dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+        var t = dark ? 'dark' : 'light'
+        document.documentElement.setAttribute('data-theme', t)
+        document.documentElement.style.colorScheme = t
+      } catch (e) { /* 隐私模式等读不到:保持浅色默认 */ }
+    })()
+  </script>
+  <!-- interactive-widget=resizes-content:让【支持该参数的浏览器】(Chromium 系)在键盘
+       弹出时收缩布局视口,浮层自动落在键盘上方。Safari / iOS Safari 至今不支持它
+       (见 caniuse 该条目与 w3c/editing#549),所以 iOS 完全走 JS/CSS 路径:
+       useKeyboardSafe 监听 visualViewport 写 --visible-vh / --visible-vh-top /
+       --keyboard-height,根壳与全屏浮层据此定位。两种浏览器都能得到正确结果,
+       且支持该参数的浏览器会因为布局视口已收缩而自然得到 0 键盘内边距,不会双重补偿。 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+
+  <!-- ── 基础 SEO ────────────────────────────────────────────── -->
+  <!-- data-rh="true" 标记:react-helmet-async 的 updateTags 只清理
+       head.querySelectorAll('meta[data-rh]') / ('link[data-rh]') 命中的旧标签。
+       预渲染写死在 HTML 里的这几个标签若不带该属性,Helmet 首帧提交时会再追加一份,
+       页面就出现两条 canonical / 两条 robots / 两条 description。只给 Helmet
+       真正会渲染的标签打标(见 App.jsx 的 seoHelmet 与 ContentSeo.jsx);
+       keywords / og:locale / og:image:* / twitter:title 等 Helmet 不渲染的保持不带,
+       否则会被当成「Helmet 上一轮留下的标签」删掉。 -->
+  <title>拼豆图纸生成器 - 图片转拼豆与像素画在线制作 | 拼豆Studio</title>
+  <meta name="description" content="免费在线拼豆图纸生成器：上传图片一键转成带品牌色号的拼豆图纸，也能自由绘制像素画与网格图案。支持 COCO、MARD、MARD291、Perler、Hama、Artkal 六大品牌色卡精准配色，可调网格尺寸与颜色数，导出带色号、颜色清单与用量统计的 PNG/SVG 图纸，内置免费模板与新手教程，打开浏览器即可制作。" data-rh="true" />
+  <meta name="keywords" content="拼豆,拼豆图纸,拼豆图纸生成器,拼豆图纸模板,图片转拼豆,免费拼豆图纸,像素画,COCO拼豆,MARD拼豆,Perler拼豆" />
+  <meta name="author" content="拼豆Studio" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" data-rh="true" />
+  <link rel="canonical" href="https://tangnotes.site/" data-rh="true" />
+
+  <!-- ── 多语言 hreflang ──────────────────────────────────────
+       只声明 zh-CN 与 x-default。`?lang=en|ja|ko` 是界面语言偏好:静态 HTML
+       只有中文,一套文件服务所有语言,若把它们声明为语言变体,抓取端会看到
+       「中文内容 + 英文 alternate」。此前 React 首帧还会把 ?lang= 页的
+       canonical 改成自指,与静态 HTML 的裸路径 canonical 冲突 —— 这是 GSC
+       「Google 选择的规范网页与用户指定的不同」的主要来源。现在统一:所有查询
+       参数页的 canonical 都指向裸路径,hreflang 只保留默认语言。 -->
+  <link rel="alternate" hreflang="zh-CN" href="https://tangnotes.site/" data-rh="true" />
+  <link rel="alternate" hreflang="x-default" href="https://tangnotes.site/" data-rh="true" />
+
+  <!-- ── Open Graph (微信/微博/Facebook 分享预览) ───────────── -->
+  <!-- 文案与 App.jsx 的 SEO_CONFIG.canvas 逐字一致:Helmet 首帧会用同一份配置重写
+       这几个标签,内容不同就等于首屏闪一次 —— 抓取端与用户看到的两套文案也会不一致。 -->
+  <meta property="og:type" content="website" data-rh="true" />
+  <meta property="og:site_name" content="拼豆Studio" />
+  <meta property="og:title" content="拼豆图纸生成器 - 图片转拼豆与像素画在线制作 | 拼豆Studio" data-rh="true" />
+  <meta property="og:description" content="免费在线拼豆图纸生成器：上传图片一键转成带品牌色号的拼豆图纸，也能自由绘制像素画与网格图案。支持 COCO、MARD、MARD291、Perler、Hama、Artkal 六大品牌色卡精准配色，可调网格尺寸与颜色数，导出带色号、颜色清单与用量统计的 PNG/SVG 图纸，内置免费模板与新手教程，打开浏览器即可制作。" data-rh="true" />
+  <meta property="og:url" content="https://tangnotes.site/" data-rh="true" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="ja_JP" />
+  <meta property="og:locale:alternate" content="ko_KR" />
+  <meta property="og:image" content="https://tangnotes.site/og-image.png" data-rh="true" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="拼豆Studio - 在线拼豆图纸设计工具" />
+
+  <!-- ── Twitter Card ───────────────────────────────────────── -->
+  <meta name="twitter:card" content="summary_large_image" data-rh="true" />
+  <meta name="twitter:title" content="拼豆图纸生成器 - 图片转拼豆与像素画在线制作 | 拼豆Studio" data-rh="true" />
+  <meta name="twitter:description" content="免费在线拼豆图纸生成器：上传图片一键转成带品牌色号的拼豆图纸，也能自由绘制像素画与网格图案。支持 COCO、MARD、MARD291、Perler、Hama、Artkal 六大品牌色卡精准配色，可调网格尺寸与颜色数，导出带色号、颜色清单与用量统计的 PNG/SVG 图纸，内置免费模板与新手教程，打开浏览器即可制作。" data-rh="true" />
+  <meta name="twitter:image" content="https://tangnotes.site/og-image.png" data-rh="true" />
+
+  <!-- ── 浏览器 / PWA ───────────────────────────────────────── -->
+  <meta name="theme-color" content="#fdfbf7" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="拼豆Studio" />
+  <meta name="format-detection" content="telephone=no" />
+  <!-- 站点图标:真实文件而非 data: URI —— 搜索引擎需要可抓取的独立资源才会在
+       搜索结果中显示站点图标(data: URI 无法被抓取,Google/Bing 均不显示)。
+       图形与原 data: URI 完全一致(4×4 拼豆色卡),由 scripts/generate-favicon.mjs 生成。 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20role%3D%22img%22%20aria-label%3D%22%E6%8B%BC%E8%B1%86Studio%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23e53935%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%220%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23fdd835%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%220%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%2332cd32%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%220%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%231976d2%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%228%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23f06292%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23ba68c8%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%228%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%2300bcd4%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%228%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23ff9800%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2216%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23ffffff%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2216%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23e0e0e0%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23000000%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2216%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23795548%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%2224%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%238d6e63%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%2224%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23a1887f%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2224%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%23bdbdbd%22%2F%3E%3Crect%20x%3D%2224%22%20y%3D%2224%22%20width%3D%228%22%20height%3D%228%22%20fill%3D%22%236d4c41%22%2F%3E%3C%2Fsvg%3E%0A" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+  <!-- 大尺寸方图:Google/Bing 的站点图标(搜索结果标题旁)会优先采用 ≥48px 的
+       方形可抓取图标;logo-512.png 同时被 Organization 结构化数据引用。 -->
+  <link rel="icon" type="image/png" sizes="512x512" href="/logo-512.png" />
+  <meta name="msapplication-TileImage" content="/logo-512.png" />
+  <meta name="msapplication-TileColor" content="#fdfbf7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <!-- PWA / 图标清单:此前该文件缺失(访问 /site.webmanifest 返回 404)。
+       浏览器与部分搜索端会从 manifest 读取站点图标与主题色,补齐可多一路图标来源。 -->
+  <link rel="manifest" href="/site.webmanifest" />
+
+  <!-- ── JSON-LD 结构化数据 ─────────────────────────────────── -->
+  <!-- SoftwareApplication: 告诉搜索引擎这是一个 Web 应用 -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://tangnotes.site/#app",
+    "name": "拼豆Studio",
+    "alternateName": ["Bead Studio", "拼豆图纸设计工具"],
+    "description": "免费在线拼豆图纸生成工具，支持自由绘制、图片智能转像素拼豆、COCO/MARD/MARD291/Perler/Hama/Artkal六大品牌色卡配色、专业级PNG/SVG图纸导出。",
+    "url": "https://tangnotes.site/",
+    "image": "https://tangnotes.site/og-image.png",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "Web",
+    "browserRequirements": "需要支持 JavaScript 的现代浏览器",
+    "isAccessibleForFree": true,
+    "inLanguage": ["zh-CN", "en", "ja", "ko"],
+    "publisher": { "@id": "https://tangnotes.site/#organization" },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CNY"
+    },
+    "featureList": [
+      "自由绘制拼豆图案（画笔/橡皮/填充/抓手）",
+      "图片一键智能转换为像素拼豆图纸",
+      "CIEDE2000感知均匀算法精准配色",
+      "支持COCO、MARD、MARD291、Perler、Hama、Artkal六大品牌色卡",
+      "导出专业级PNG/SVG拼豆图纸",
+      "Floyd-Steinberg与Bayer抖动算法",
+      "内置可筛选的拼豆图纸模板库与 18 篇中文教程",
+      "支持中文、英文、日文、韩文"
+    ]
+  }
+  </script>
+
+  <!-- Organization: 品牌实体 -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://tangnotes.site/#organization",
+    "name": "拼豆Studio",
+    "alternateName": "Bead Studio",
+    "url": "https://tangnotes.site/",
+    "description": "免费在线拼豆图纸生成与图片转像素拼豆工具站点，提供六大品牌色卡对照、熨烫温度参考、豆子数量计算器与中文拼豆教程。",
+    "knowsAbout": [
+      "拼豆",
+      "拼豆图纸",
+      "拼豆图案",
+      "像素画",
+      "Perler beads",
+      "Hama beads",
+      "fuse beads",
+      "拼豆熨烫温度",
+      "拼豆色卡对照"
+    ],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "customer support",
+      "url": "https://tangnotes.site/contact",
+      "availableLanguage": ["zh-CN", "en", "ja", "ko"]
+    },
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://tangnotes.site/logo-512.png",
+      "width": 512,
+      "height": 512
+    },
+    "image": "https://tangnotes.site/og-image.png",
+    "sameAs": [
+      "https://github.com/Aswellle/Pindou-Studio"
+    ]
+  }
+  </script>
+
+  <!-- WebSite: 站点实体 -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://tangnotes.site/#website",
+    "name": "拼豆Studio",
+    "alternateName": "Bead Studio",
+    "url": "https://tangnotes.site/",
+    "inLanguage": "zh-CN",
+    "publisher": { "@id": "https://tangnotes.site/#organization" },
+    "about": { "@id": "https://tangnotes.site/#app" },
+    "description": "免费在线拼豆图纸生成工具，支持自由绘制、图片智能转像素拼豆、COCO/MARD/MARD291/Perler/Hama/Artkal六大品牌色卡配色、专业级PNG/SVG图纸导出。",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": "https://tangnotes.site/gallery?q={search_term_string}"
+      },
+      "query-input": "required name=search_term_string"
+    }
+  }
+  </script>
+
+  <!-- 首屏骨架:HTML/CSS 到达即绘制品牌 + 画布轮廓,React 提交后由 BootGuard 同帧移除。
+       只在 JS 启动时显示(html.js-booting);无 JS 抓取端保持隐藏,仍读 #seo-static 正文。
+       这里用内联 CSS,避免等主样式表到达才出现骨架。 -->
+  <style>
+    #boot-skeleton { display: none }
+    html.js-booting #boot-skeleton {
+      display: flex; flex-direction: column; position: fixed; inset: 0; z-index: 9999;
+      background: #faf7f2; color: #33291f;
+      font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    html[data-theme='dark'].js-booting #boot-skeleton { background: #1e1a17; color: #f2ece4 }
+    #boot-skeleton .bs-top { height: 56px; flex: none; border-bottom: 1px solid rgba(127,127,127,.18) }
+    #boot-skeleton .bs-main { flex: 1; display: flex; min-height: 0 }
+    #boot-skeleton .bs-side {
+      display: none; flex: none; width: 220px; border-right: 1px solid rgba(127,127,127,.18);
+      background: rgba(127,127,127,.03);
+    }
+    #boot-skeleton .bs-side.bs-right { border-right: 0; border-left: 1px solid rgba(127,127,127,.18) }
+    #boot-skeleton .bs-stage {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px; padding: 24px; min-width: 0;
+    }
+    #boot-skeleton .bs-logo {
+      display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700;
+      letter-spacing: .02em; opacity: .85;
+    }
+    #boot-skeleton .bs-mark {
+      width: 34px; height: 34px; display: block; border-radius: 9px; overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(127,127,127,.18);
+    }
+    #boot-skeleton .bs-spinner {
+      width: 15px; height: 15px; border: 2px solid currentColor; border-right-color: transparent;
+      border-radius: 50%; animation: bs-spin .8s linear infinite; opacity: .45;
+    }
+    #boot-skeleton .bs-canvas {
+      width: min(76vw, 520px); aspect-ratio: 1 / 1; border-radius: 16px;
+      border: 1px solid rgba(127,127,127,.18); background-color: rgba(255,255,255,.5);
+      background-image:
+        linear-gradient(to right, rgba(127,127,127,.10) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(127,127,127,.10) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    html[data-theme='dark'].js-booting #boot-skeleton .bs-canvas { background-color: rgba(255,255,255,.04) }
+    #boot-skeleton #boot-retry {
+      margin-top: 2px; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      border: 1px solid rgba(127,127,127,.35); background: rgba(255,255,255,.55);
+      color: inherit; font: inherit; font-size: 13px; line-height: 1.2;
+    }
+    #boot-skeleton #boot-retry:hover { background: rgba(255,255,255,.8) }
+    html[data-theme='dark'].js-booting #boot-skeleton #boot-retry { background: rgba(255,255,255,.06) }
+    #boot-skeleton .bs-bottom { display: none; height: 64px; flex: none; border-top: 1px solid rgba(127,127,127,.18) }
+    @keyframes bs-spin { to { transform: rotate(360deg) } }
+    @media (min-width: 1025px) { #boot-skeleton .bs-side { display: block } }
+    @media (max-width: 1024px) { #boot-skeleton .bs-bottom { display: block } }
+    @media (prefers-reduced-motion: reduce) { #boot-skeleton .bs-spinner { animation: none } }
+  </style>
+</head>
+<body>
+  <div id="boot-skeleton" aria-hidden="true">
+    <div class="bs-top"></div>
+    <div class="bs-main">
+      <div class="bs-side"></div>
+      <div class="bs-stage">
+        <div class="bs-logo">
+          <svg class="bs-mark" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="8" height="8" x="0" y="0" fill="#e53935" />
+            <rect width="8" height="8" x="8" y="0" fill="#fdd835" />
+            <rect width="8" height="8" x="16" y="0" fill="#32cd32" />
+            <rect width="8" height="8" x="24" y="0" fill="#1976d2" />
+            <rect width="8" height="8" x="0" y="8" fill="#f06292" />
+            <rect width="8" height="8" x="8" y="8" fill="#ba68c8" />
+            <rect width="8" height="8" x="16" y="8" fill="#00bcd4" />
+            <rect width="8" height="8" x="24" y="8" fill="#ff9800" />
+            <rect width="8" height="8" x="0" y="16" fill="#ffffff" />
+            <rect width="8" height="8" x="8" y="16" fill="#e0e0e0" />
+            <rect width="8" height="8" x="16" y="16" fill="#000000" />
+            <rect width="8" height="8" x="24" y="16" fill="#795548" />
+            <rect width="8" height="8" x="0" y="24" fill="#8d6e63" />
+            <rect width="8" height="8" x="8" y="24" fill="#a1887f" />
+            <rect width="8" height="8" x="16" y="24" fill="#bdbdbd" />
+            <rect width="8" height="8" x="24" y="24" fill="#6d4c41" />
+          </svg>
+          <span>拼豆 Studio</span>
+          <span class="bs-spinner"></span>
+        </div>
+        <div class="bs-canvas"></div>
+        <button id="boot-retry" type="button" hidden onclick="window.__beadRetry && window.__beadRetry()">加载较慢，点击重试</button>
+      </div>
+      <div class="bs-side bs-right"></div>
+    </div>
+    <div class="bs-bottom"></div>
+  </div>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
+</body>
+</html>
