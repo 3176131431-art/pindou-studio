@@ -1455,7 +1455,9 @@
       "refresh": "Refresh",
       "loading": "Loading…",
       "daysUnit": " days",
-      "generatedTitle": "Generated codes"
+      "generatedTitle": "Generated codes",
+      "permanent": "Permanent",
+      "permanentOption": "Permanent (never expires)"
     }
   },
   "profile": {
@@ -2509,6 +2511,8 @@
     "badge": "{{time}} left",
     "newCardLabel": "New code",
     "viewDetails": "View access details",
-    "notConfigured": "Cloud not configured (local mode)"
+    "notConfigured": "Cloud not configured (local mode)",
+    "permanent": "Permanent",
+    "permanentBadge": "Permanent access"
   }
 }

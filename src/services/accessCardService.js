@@ -45,6 +45,7 @@ function normalizeResult(data, fallbackReason = 'NETWORK') {
     code: data.code || '',
     activatedAt: data.activatedAt || null,
     expiresAt: data.expiresAt || null,
+    permanent: Boolean(data.permanent),
     remainingSeconds: typeof data.remainingSeconds === 'number' ? data.remainingSeconds : null,
     reused: Boolean(data.reused),
     cards: Array.isArray(data.cards) ? data.cards : null,

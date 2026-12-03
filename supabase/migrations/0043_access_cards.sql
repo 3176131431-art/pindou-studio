@@ -11,7 +11,8 @@
 
 create table if not exists public.access_cards (
   code text primary key,
-  duration_days integer not null check (duration_days between 1 and 3650),
+  -- duration_days = 0 表示永久卡:兑换后 expires_at 为 null,永不过期
+  duration_days integer not null check (duration_days between 0 and 3650),
   status text not null default 'active' check (status in ('active', 'disabled')),
   note text,
   created_at timestamptz not null default now(),
@@ -65,11 +66,13 @@ begin
 
   -- 同一张卡重复提交:直接返回原到期时间,不叠加、不重置
   if v_card.activated_at is not null then
-    if v_card.expires_at is not null and v_card.expires_at > now() then
+    if v_card.expires_at is null or v_card.expires_at > now() then
       return jsonb_build_object(
         'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
-        'expiresAt', v_card.expires_at, 'reused', true,
-        'message', '卡密仍在有效期内,到期时间不变'
+        'expiresAt', v_card.expires_at, 'permanent', v_card.expires_at is null,
+        'reused', true,
+        'message', case when v_card.expires_at is null
+          then '这是永久卡密,无需续时长' else '卡密仍在有效期内,到期时间不变' end
       );
     end if;
     return jsonb_build_object('ok', false, 'reason', 'EXPIRED', 'message', '该卡密已过期,请使用新卡密续时长');
@@ -85,7 +88,12 @@ begin
       v_base := now();
     end if;
   end if;
-  v_expires := v_base + make_interval(days => v_card.duration_days);
+  -- duration_days = 0 为永久卡:到期时间留空,校验时视为永不过期
+  if v_card.duration_days = 0 then
+    v_expires := null;
+  else
+    v_expires := v_base + make_interval(days => v_card.duration_days);
+  end if;
 
   update public.access_cards
      set activated_at = now(),
@@ -96,7 +104,8 @@ begin
 
   return jsonb_build_object(
     'ok', true, 'code', v_code, 'activatedAt', now(), 'expiresAt', v_expires,
-    'reused', false, 'message', '兑换成功'
+    'permanent', v_card.duration_days = 0, 'reused', false,
+    'message', case when v_card.duration_days = 0 then '永久卡密兑换成功' else '兑换成功' end
   );
 end;
 $$;
@@ -129,13 +138,20 @@ begin
   if v_card.activated_at is null then
     return jsonb_build_object('ok', false, 'reason', 'NOT_ACTIVATED', 'message', '卡密尚未兑换');
   end if;
+  -- 永久卡(duration_days = 0):已激活即长期有效
+  if v_card.duration_days = 0 then
+    return jsonb_build_object(
+      'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
+      'expiresAt', null, 'permanent', true, 'remainingSeconds', null
+    );
+  end if;
   if v_card.expires_at is null or v_card.expires_at <= now() then
     return jsonb_build_object('ok', false, 'reason', 'EXPIRED', 'message', '使用时长已到期');
   end if;
 
   return jsonb_build_object(
     'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
-    'expiresAt', v_card.expires_at,
+    'expiresAt', v_card.expires_at, 'permanent', false,
     'remainingSeconds', greatest(0, floor(extract(epoch from (v_card.expires_at - now()))))::bigint
   );
 end;
@@ -157,7 +173,8 @@ set search_path = public
 as $$
 declare
   v_count integer := least(greatest(coalesce(p_count, 1), 1), 200);
-  v_days integer := least(greatest(coalesce(p_duration_days, 1), 1), 3650);
+  -- 0 = 永久卡;其余按天数,上限 3650
+  v_days integer := least(greatest(coalesce(p_duration_days, 0), 0), 3650);
   v_prefix text := upper(regexp_replace(coalesce(p_prefix, 'PD'), '[^A-Za-z0-9]', '', 'g'));
   v_codes text[] := '{}'::text[];
   v_code text;
@@ -268,25 +285,33 @@ as $$
 declare
   v_code text := public.normalize_access_code(p_code);
   v_days integer := least(greatest(coalesce(p_days, 0), 1), 3650);
+  v_duration integer;
   v_expires timestamptz;
 begin
   if not coalesce(public.is_admin(), false) then
     return jsonb_build_object('ok', false, 'reason', 'FORBIDDEN', 'message', '无管理员权限');
   end if;
 
+  select duration_days into v_duration
+    from public.access_cards where normalize_access_code(code) = v_code;
+  if v_duration is null then
+    return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
+  end if;
+  -- 永久卡无需延长,保持 null 到期时间
+  if v_duration = 0 then
+    return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', null, 'permanent', true, 'message', '该卡已是永久卡,无需延长');
+  end if;
+
   select greatest(coalesce(expires_at, now()), now()) + make_interval(days => v_days)
     into v_expires
     from public.access_cards where normalize_access_code(code) = v_code;
-  if v_expires is null then
-    return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
-  end if;
 
   update public.access_cards
      set expires_at = v_expires,
          activated_at = coalesce(activated_at, now()),
          status = 'active'
    where normalize_access_code(code) = v_code;
-  return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', v_expires);
+  return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', v_expires, 'permanent', false);
 end;
 $$;
 revoke all on function public.admin_extend_access_card(text, integer) from public;

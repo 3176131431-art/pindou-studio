@@ -19,7 +19,10 @@ function displayDate(value, t) {
   }
 }
 
-function isExpired(expiresAt) {
+function isExpired(card) {
+  // 永久卡(durationDays = 0)永不过期
+  if (card.durationDays === 0) return false
+  const expiresAt = card.expiresAt
   return !expiresAt || new Date(expiresAt).getTime() <= Date.now()
 }
 
@@ -33,6 +36,7 @@ export default function CardManager() {
   const [error, setError] = useState('')
   const [count, setCount] = useState(10)
   const [days, setDays] = useState(7)
+  const [permanent, setPermanent] = useState(false)
   const [prefix, setPrefix] = useState('PD')
   const [note, setNote] = useState('')
   const [generated, setGenerated] = useState([])
@@ -58,7 +62,7 @@ export default function CardManager() {
     setGenerated([])
     const result = await adminCreateAccessCards({
       count: Number(count),
-      days: Number(days),
+      days: permanent ? 0 : Number(days),
       note,
       prefix,
     })
@@ -125,7 +129,22 @@ export default function CardManager() {
         </label>
         <label>
           {t('admin.cards.days')}
-          <input type="number" min="1" max="3650" value={days} onChange={e => setDays(e.target.value)} />
+          <input
+            type="number"
+            min="1"
+            max="3650"
+            value={days}
+            onChange={e => setDays(e.target.value)}
+            disabled={permanent}
+          />
+        </label>
+        <label className="card-manager-checkbox">
+          <input
+            type="checkbox"
+            checked={permanent}
+            onChange={e => setPermanent(e.target.checked)}
+          />
+          {t('admin.cards.permanentOption')}
         </label>
         <label>
           {t('admin.cards.prefix')}
@@ -184,17 +203,25 @@ export default function CardManager() {
               {cards.map(card => (
                 <tr key={card.code}>
                   <td><code>{card.code}</code></td>
-                  <td>{card.durationDays}{t('admin.cards.daysUnit')}</td>
+                  <td>
+                    {card.durationDays === 0
+                      ? t('admin.cards.permanent')
+                      : `${card.durationDays}${t('admin.cards.daysUnit')}`}
+                  </td>
                   <td>
                     <span className={card.status === 'active' ? 'card-status active' : 'card-status'}>
                       {t(card.status === 'active' ? 'admin.cards.active' : 'admin.cards.disabledStatus')}
                     </span>
-                    {card.status === 'active' && isExpired(card.expiresAt) && (
+                    {card.status === 'active' && isExpired(card) && (
                       <span className="card-status expired">· {t('admin.cards.expired')}</span>
                     )}
                   </td>
                   <td>{displayDate(card.activatedAt, t)}</td>
-                  <td>{displayDate(card.expiresAt, t)}</td>
+                  <td>
+                    {card.durationDays === 0
+                      ? t('admin.cards.permanent')
+                      : displayDate(card.expiresAt, t)}
+                  </td>
                   <td>{card.redeemedCount ?? 0}</td>
                   <td>{card.note || '—'}</td>
                   <td>
@@ -202,10 +229,10 @@ export default function CardManager() {
                       <button className="admin-btn secondary" disabled={busy} onClick={() => handleToggle(card)}>
                         {t(card.status === 'active' ? 'admin.cards.disable' : 'admin.cards.enable')}
                       </button>
-                      <button className="admin-btn secondary" disabled={busy} onClick={() => handleExtend(card, 7)}>
+                      <button className="admin-btn secondary" disabled={busy || card.durationDays === 0} onClick={() => handleExtend(card, 7)}>
                         {t('admin.cards.extend', { days: 7 })}
                       </button>
-                      <button className="admin-btn secondary" disabled={busy} onClick={() => handleExtend(card, 30)}>
+                      <button className="admin-btn secondary" disabled={busy || card.durationDays === 0} onClick={() => handleExtend(card, 30)}>
                         {t('admin.cards.extend', { days: 30 })}
                       </button>
                     </div>

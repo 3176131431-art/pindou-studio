@@ -51,6 +51,22 @@
   border-color: var(--accent);
 }
 
+.card-manager-form input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.card-manager-form .card-manager-checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.card-manager-form .card-manager-checkbox input {
+  width: auto;
+}
+
 .card-manager-generated {
   margin-top: 16px;
   padding: 14px;

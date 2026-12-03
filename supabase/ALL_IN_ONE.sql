@@ -1,5 +1,5 @@
 -- ============================================================================
--- 拼豆 Studio · Supabase 一键建库脚本（全部 43 个迁移按顺序合并）
+-- 拼豆 Studio · Supabase 一键建库脚本（全部 44 个迁移按顺序合并）
 --
 -- 用法：Supabase 控制台 → 左侧 SQL Editor → New query → 粘贴本文件全部内容 → Run
 -- 适用：全新空项目（一次性建库）。如果中途报错，把报错信息记下来即可定位到对应迁移段。
@@ -8,7 +8,7 @@
 
 
 -- ==========================================================================
--- [01/43] 0001_init.sql
+-- [01/44] 0001_init.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -134,7 +134,7 @@ create policy "profiles_admin_read"
 
 
 -- ==========================================================================
--- [02/43] 0002_profiles_avatar.sql
+-- [02/44] 0002_profiles_avatar.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -185,7 +185,7 @@ create policy "avatars_delete_own"
 
 
 -- ==========================================================================
--- [03/43] 0003_admin_users.sql
+-- [03/44] 0003_admin_users.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -274,7 +274,7 @@ grant execute on function public.admin_user_stats() to authenticated;
 
 
 -- ==========================================================================
--- [04/43] 0004_profiles_self_update.sql
+-- [04/44] 0004_profiles_self_update.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -307,7 +307,7 @@ create policy "profiles_self_update"
 
 
 -- ==========================================================================
--- [05/43] 0005_download_count.sql
+-- [05/44] 0005_download_count.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -337,7 +337,7 @@ grant execute on function public.increment_template_download(uuid) to anon, auth
 
 
 -- ==========================================================================
--- [06/43] 0006_custom_accounts.sql
+-- [06/44] 0006_custom_accounts.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -439,7 +439,7 @@ grant execute on function public.reset_password_custom(text, text, text) to anon
 
 
 -- ==========================================================================
--- [07/43] 0007_template_palette.sql
+-- [07/44] 0007_template_palette.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -452,7 +452,7 @@ alter table public.templates
 
 
 -- ==========================================================================
--- [08/43] 0008_admin_users_nickname_lastlogin.sql
+-- [08/44] 0008_admin_users_nickname_lastlogin.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -517,7 +517,7 @@ grant execute on function public.admin_list_users(text, int, int) to authenticat
 
 
 -- ==========================================================================
--- [09/43] 0009_admin_list_users_register_method.sql
+-- [09/44] 0009_admin_list_users_register_method.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -601,7 +601,7 @@ values
 
 
 -- ==========================================================================
--- [10/43] 0010_admin_user_moderation.sql
+-- [10/44] 0010_admin_user_moderation.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -794,7 +794,7 @@ grant execute on function public.admin_list_users(text, int, int) to authenticat
 
 
 -- ==========================================================================
--- [11/43] 0011_lock_7days_frozen_status.sql
+-- [11/44] 0011_lock_7days_frozen_status.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -891,7 +891,7 @@ end $$;
 
 
 -- ==========================================================================
--- [12/43] 0012_registration_notifications.sql
+-- [12/44] 0012_registration_notifications.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -971,7 +971,7 @@ grant execute on function public.admin_list_registrations(int) to authenticated;
 
 
 -- ==========================================================================
--- [13/43] 0013_contact_messages.sql
+-- [13/44] 0013_contact_messages.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -1028,7 +1028,7 @@ grant execute on function public.admin_list_contact_messages(int) to authenticat
 
 
 -- ==========================================================================
--- [14/43] 0014_contact_threads.sql
+-- [14/44] 0014_contact_threads.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -1134,7 +1134,7 @@ grant execute on function public.admin_reply_contact(text, text) to authenticate
 
 
 -- ==========================================================================
--- [15/43] 0015_contact_verified_session.sql
+-- [15/44] 0015_contact_verified_session.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -1242,7 +1242,7 @@ grant execute on function public.submit_contact_message(text, text, text, boolea
 
 
 -- ==========================================================================
--- [16/43] 0016_contact_unique_nicknames.sql
+-- [16/44] 0016_contact_unique_nicknames.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -1413,7 +1413,7 @@ grant execute on function public.submit_contact_message(text, text, text, boolea
 
 
 -- ==========================================================================
--- [17/43] 0017_works.sql
+-- [17/44] 0017_works.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -1460,7 +1460,7 @@ create policy "works_own_all"
 
 
 -- ==========================================================================
--- [18/43] 0018_admin_overview.sql
+-- [18/44] 0018_admin_overview.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -1598,7 +1598,7 @@ grant execute on function public.admin_overview() to authenticated;
 
 
 -- ==========================================================================
--- [19/43] 0019_admin_hardening.sql
+-- [19/44] 0019_admin_hardening.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -1823,7 +1823,7 @@ grant execute on function public.admin_list_audit(int) to authenticated;
 
 
 -- ==========================================================================
--- [20/43] 0020_admin_grant_email_case.sql
+-- [20/44] 0020_admin_grant_email_case.sql
 -- ==========================================================================
 
 -- 0020: 管理员授予/撤销助手的邮箱匹配改为大小写不敏感。
@@ -1878,7 +1878,7 @@ grant execute on function public.admin_revoke_by_email(text) to service_role;
 
 
 -- ==========================================================================
--- [21/43] 0021_user_palettes_inventory.sql
+-- [21/44] 0021_user_palettes_inventory.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2048,7 +2048,7 @@ create policy "user_bead_inventory_own_all"
 
 
 -- ==========================================================================
--- [22/43] 0022_gallery_themes_collections.sql
+-- [22/44] 0022_gallery_themes_collections.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2215,7 +2215,7 @@ comment on table public.gallery_collection_templates is
 
 
 -- ==========================================================================
--- [23/43] 0023_works_source_template.sql
+-- [23/44] 0023_works_source_template.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2239,7 +2239,7 @@ comment on column public.works.source_template_id is
 
 
 -- ==========================================================================
--- [24/43] 0024_works_project_metadata.sql
+-- [24/44] 0024_works_project_metadata.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2301,7 +2301,7 @@ comment on column public.works.visibility is
 
 
 -- ==========================================================================
--- [25/43] 0025_user_palette_color_source.sql
+-- [25/44] 0025_user_palette_color_source.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2339,7 +2339,7 @@ $$;
 
 
 -- ==========================================================================
--- [26/43] 0026_gallery_home_sections.sql
+-- [26/44] 0026_gallery_home_sections.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2409,7 +2409,7 @@ create policy "gallery_home_sections_admin_write"
 
 
 -- ==========================================================================
--- [27/43] 0027_gallery_theme_nesting.sql
+-- [27/44] 0027_gallery_theme_nesting.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2529,7 +2529,7 @@ comment on table public.gallery_theme_collections is
 
 
 -- ==========================================================================
--- [28/43] 0028_security_hardening.sql
+-- [28/44] 0028_security_hardening.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2772,7 +2772,7 @@ create policy "avatars_public_read"
 
 
 -- ==========================================================================
--- [29/43] 0029_profile_write_scope.sql
+-- [29/44] 0029_profile_write_scope.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -2867,7 +2867,7 @@ grant execute on function public.reset_password_custom(text, text, text) to anon
 
 
 -- ==========================================================================
--- [30/43] 0030_admin_moderation_audit.sql
+-- [30/44] 0030_admin_moderation_audit.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -3034,7 +3034,7 @@ create trigger on_allowlist_change
 
 
 -- ==========================================================================
--- [31/43] 0031_gallery_public_read_published.sql
+-- [31/44] 0031_gallery_public_read_published.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -3102,7 +3102,7 @@ create policy "gallery_theme_collections_public_read"
 
 
 -- ==========================================================================
--- [32/43] 0032_gallery_featured_templates.sql
+-- [32/44] 0032_gallery_featured_templates.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -3168,7 +3168,7 @@ grant insert, update, delete on public.gallery_featured_templates to authenticat
 
 
 -- ==========================================================================
--- [33/43] 0033_work_shares.sql
+-- [33/44] 0033_work_shares.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -3902,7 +3902,7 @@ comment on table private.work_share_owners is
 
 
 -- ==========================================================================
--- [34/43] 0034_work_share_report_moderation.sql
+-- [34/44] 0034_work_share_report_moderation.sql
 -- ==========================================================================
 
 -- ═══════════════════════════════════════════════════════════════
@@ -4103,7 +4103,7 @@ grant execute on function public.admin_restore_work_share(uuid, text) to authent
 
 
 -- ==========================================================================
--- [35/43] 0035_user_login_metadata.sql
+-- [35/44] 0035_user_login_metadata.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -4247,7 +4247,7 @@ grant execute on function public.admin_list_users(text, int, int) to authenticat
 
 
 -- ==========================================================================
--- [36/43] 0036_security_audit_fixes.sql
+-- [36/44] 0036_security_audit_fixes.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -4795,7 +4795,7 @@ revoke execute on function public.admin_list_users(text, int, int) from anon;
 
 
 -- ==========================================================================
--- [37/43] 0037_account_deletion_cleanup.sql
+-- [37/44] 0037_account_deletion_cleanup.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -4904,7 +4904,7 @@ comment on function public.admin_delete_user(uuid) is
 
 
 -- ==========================================================================
--- [38/43] 0038_password_reset_throttle.sql
+-- [38/44] 0038_password_reset_throttle.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -5045,7 +5045,7 @@ comment on function public.reset_password_custom(text, text, text) is
 
 
 -- ==========================================================================
--- [39/43] 0039_template_download_dedupe.sql
+-- [39/44] 0039_template_download_dedupe.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -5156,7 +5156,7 @@ comment on function public.increment_template_download(uuid) is
 
 
 -- ==========================================================================
--- [40/43] 0040_share_owner_oracle_and_avatar_limit.sql
+-- [40/44] 0040_share_owner_oracle_and_avatar_limit.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -5209,7 +5209,7 @@ comment on function public.is_work_share_owner_path(text, uuid) is
 
 
 -- ==========================================================================
--- [41/43] 0041_profile_hash_and_admin_mfa.sql
+-- [41/44] 0041_profile_hash_and_admin_mfa.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -5279,7 +5279,7 @@ comment on column public.profiles.security_key_hash is
 
 
 -- ==========================================================================
--- [42/43] 0042_contact_unread.sql
+-- [42/44] 0042_contact_unread.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -5404,7 +5404,7 @@ grant execute on function public.mark_contact_thread_read(text) to anon, authent
 
 
 -- ==========================================================================
--- [43/43] 0043_access_cards.sql
+-- [43/44] 0043_access_cards.sql
 -- ==========================================================================
 
 -- ============================================================
@@ -5420,7 +5420,8 @@ grant execute on function public.mark_contact_thread_read(text) to anon, authent
 
 create table if not exists public.access_cards (
   code text primary key,
-  duration_days integer not null check (duration_days between 1 and 3650),
+  -- duration_days = 0 表示永久卡:兑换后 expires_at 为 null,永不过期
+  duration_days integer not null check (duration_days between 0 and 3650),
   status text not null default 'active' check (status in ('active', 'disabled')),
   note text,
   created_at timestamptz not null default now(),
@@ -5474,11 +5475,13 @@ begin
 
   -- 同一张卡重复提交:直接返回原到期时间,不叠加、不重置
   if v_card.activated_at is not null then
-    if v_card.expires_at is not null and v_card.expires_at > now() then
+    if v_card.expires_at is null or v_card.expires_at > now() then
       return jsonb_build_object(
         'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
-        'expiresAt', v_card.expires_at, 'reused', true,
-        'message', '卡密仍在有效期内,到期时间不变'
+        'expiresAt', v_card.expires_at, 'permanent', v_card.expires_at is null,
+        'reused', true,
+        'message', case when v_card.expires_at is null
+          then '这是永久卡密,无需续时长' else '卡密仍在有效期内,到期时间不变' end
       );
     end if;
     return jsonb_build_object('ok', false, 'reason', 'EXPIRED', 'message', '该卡密已过期,请使用新卡密续时长');
@@ -5494,7 +5497,12 @@ begin
       v_base := now();
     end if;
   end if;
-  v_expires := v_base + make_interval(days => v_card.duration_days);
+  -- duration_days = 0 为永久卡:到期时间留空,校验时视为永不过期
+  if v_card.duration_days = 0 then
+    v_expires := null;
+  else
+    v_expires := v_base + make_interval(days => v_card.duration_days);
+  end if;
 
   update public.access_cards
      set activated_at = now(),
@@ -5505,7 +5513,8 @@ begin
 
   return jsonb_build_object(
     'ok', true, 'code', v_code, 'activatedAt', now(), 'expiresAt', v_expires,
-    'reused', false, 'message', '兑换成功'
+    'permanent', v_card.duration_days = 0, 'reused', false,
+    'message', case when v_card.duration_days = 0 then '永久卡密兑换成功' else '兑换成功' end
   );
 end;
 $$;
@@ -5538,13 +5547,20 @@ begin
   if v_card.activated_at is null then
     return jsonb_build_object('ok', false, 'reason', 'NOT_ACTIVATED', 'message', '卡密尚未兑换');
   end if;
+  -- 永久卡(duration_days = 0):已激活即长期有效
+  if v_card.duration_days = 0 then
+    return jsonb_build_object(
+      'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
+      'expiresAt', null, 'permanent', true, 'remainingSeconds', null
+    );
+  end if;
   if v_card.expires_at is null or v_card.expires_at <= now() then
     return jsonb_build_object('ok', false, 'reason', 'EXPIRED', 'message', '使用时长已到期');
   end if;
 
   return jsonb_build_object(
     'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
-    'expiresAt', v_card.expires_at,
+    'expiresAt', v_card.expires_at, 'permanent', false,
     'remainingSeconds', greatest(0, floor(extract(epoch from (v_card.expires_at - now()))))::bigint
   );
 end;
@@ -5566,7 +5582,8 @@ set search_path = public
 as $$
 declare
   v_count integer := least(greatest(coalesce(p_count, 1), 1), 200);
-  v_days integer := least(greatest(coalesce(p_duration_days, 1), 1), 3650);
+  -- 0 = 永久卡;其余按天数,上限 3650
+  v_days integer := least(greatest(coalesce(p_duration_days, 0), 0), 3650);
   v_prefix text := upper(regexp_replace(coalesce(p_prefix, 'PD'), '[^A-Za-z0-9]', '', 'g'));
   v_codes text[] := '{}'::text[];
   v_code text;
@@ -5677,25 +5694,275 @@ as $$
 declare
   v_code text := public.normalize_access_code(p_code);
   v_days integer := least(greatest(coalesce(p_days, 0), 1), 3650);
+  v_duration integer;
   v_expires timestamptz;
 begin
   if not coalesce(public.is_admin(), false) then
     return jsonb_build_object('ok', false, 'reason', 'FORBIDDEN', 'message', '无管理员权限');
   end if;
 
+  select duration_days into v_duration
+    from public.access_cards where normalize_access_code(code) = v_code;
+  if v_duration is null then
+    return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
+  end if;
+  -- 永久卡无需延长,保持 null 到期时间
+  if v_duration = 0 then
+    return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', null, 'permanent', true, 'message', '该卡已是永久卡,无需延长');
+  end if;
+
   select greatest(coalesce(expires_at, now()), now()) + make_interval(days => v_days)
     into v_expires
     from public.access_cards where normalize_access_code(code) = v_code;
-  if v_expires is null then
-    return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
-  end if;
 
   update public.access_cards
      set expires_at = v_expires,
          activated_at = coalesce(activated_at, now()),
          status = 'active'
    where normalize_access_code(code) = v_code;
-  return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', v_expires);
+  return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', v_expires, 'permanent', false);
+end;
+$$;
+revoke all on function public.admin_extend_access_card(text, integer) from public;
+grant execute on function public.admin_extend_access_card(text, integer) to authenticated;
+
+
+-- ==========================================================================
+-- [44/44] 0044_permanent_cards.sql
+-- ==========================================================================
+
+-- ============================================================
+-- 永久卡密支持(Permanent Access Cards)
+--   · duration_days = 0 表示永久卡:兑换后 expires_at 为 null,
+--     check_access_code 视为长期有效,前端不再倒计时。
+--   · 本文件为增量迁移:修改 0043 的约束(1..3650 -> 0..3650),
+--     并重建 4 个受影响的函数。可重复执行,不修改任何卡密数据。
+-- 用法:Supabase → SQL Editor → New query → 粘贴全文 → Run
+-- ============================================================
+
+-- ① 放宽天数约束:0 = 永久
+do $$
+declare
+  c record;
+begin
+  for c in
+    select conname from pg_constraint
+    where conrelid = 'public.access_cards'::regclass
+      and contype = 'c'
+      and pg_get_constraintdef(oid) ilike '%duration_days%'
+  loop
+    execute format('alter table public.access_cards drop constraint %I', c.conname);
+  end loop;
+end $$;
+
+alter table public.access_cards
+  add constraint access_cards_duration_days_check
+  check (duration_days between 0 and 3650);
+
+create or replace function public.redeem_access_code(p_code text, p_current_code text default null)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text := public.normalize_access_code(p_code);
+  v_current text := public.normalize_access_code(p_current_code);
+  v_card public.access_cards%rowtype;
+  v_base timestamptz;
+  v_expires timestamptz;
+begin
+  if v_code is null or length(v_code) < 6 then
+    return jsonb_build_object('ok', false, 'reason', 'INVALID', 'message', '卡密格式不正确');
+  end if;
+
+  select * into v_card from public.access_cards where normalize_access_code(code) = v_code for update;
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
+  end if;
+  if v_card.status <> 'active' then
+    return jsonb_build_object('ok', false, 'reason', 'DISABLED', 'message', '该卡密已停用');
+  end if;
+
+  -- 同一张卡重复提交:直接返回原到期时间,不叠加、不重置
+  if v_card.activated_at is not null then
+    if v_card.expires_at is null or v_card.expires_at > now() then
+      return jsonb_build_object(
+        'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
+        'expiresAt', v_card.expires_at, 'permanent', v_card.expires_at is null,
+        'reused', true,
+        'message', case when v_card.expires_at is null
+          then '这是永久卡密,无需续时长' else '卡密仍在有效期内,到期时间不变' end
+      );
+    end if;
+    return jsonb_build_object('ok', false, 'reason', 'EXPIRED', 'message', '该卡密已过期,请使用新卡密续时长');
+  end if;
+
+  -- 新卡续时长:提供仍在有效期内的旧卡时,在旧到期时间上叠加
+  v_base := now();
+  if v_current is not null and v_current <> v_code then
+    select greatest(coalesce(expires_at, now()), now()) into v_base
+      from public.access_cards
+      where normalize_access_code(code) = v_current and status = 'active' and activated_at is not null and expires_at > now();
+    if v_base is null then
+      v_base := now();
+    end if;
+  end if;
+  -- duration_days = 0 为永久卡:到期时间留空,校验时视为永不过期
+  if v_card.duration_days = 0 then
+    v_expires := null;
+  else
+    v_expires := v_base + make_interval(days => v_card.duration_days);
+  end if;
+
+  update public.access_cards
+     set activated_at = now(),
+         expires_at = v_expires,
+         last_redeemed_at = now(),
+         redeemed_count = coalesce(redeemed_count, 0) + 1
+   where normalize_access_code(code) = v_code;
+
+  return jsonb_build_object(
+    'ok', true, 'code', v_code, 'activatedAt', now(), 'expiresAt', v_expires,
+    'permanent', v_card.duration_days = 0, 'reused', false,
+    'message', case when v_card.duration_days = 0 then '永久卡密兑换成功' else '兑换成功' end
+  );
+end;
+$$;
+revoke all on function public.redeem_access_code(text, text) from public;
+grant execute on function public.redeem_access_code(text, text) to anon, authenticated;
+
+create or replace function public.check_access_code(p_code text)
+returns jsonb
+language plpgsql
+security definer
+stable
+set search_path = public
+as $$
+declare
+  v_code text := public.normalize_access_code(p_code);
+  v_card public.access_cards%rowtype;
+begin
+  if v_code is null then
+    return jsonb_build_object('ok', false, 'reason', 'INVALID', 'message', '卡密格式不正确');
+  end if;
+
+  select * into v_card from public.access_cards where normalize_access_code(code) = v_code;
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
+  end if;
+  if v_card.status <> 'active' then
+    return jsonb_build_object('ok', false, 'reason', 'DISABLED', 'message', '该卡密已停用');
+  end if;
+  if v_card.activated_at is null then
+    return jsonb_build_object('ok', false, 'reason', 'NOT_ACTIVATED', 'message', '卡密尚未兑换');
+  end if;
+  -- 永久卡(duration_days = 0):已激活即长期有效
+  if v_card.duration_days = 0 then
+    return jsonb_build_object(
+      'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
+      'expiresAt', null, 'permanent', true, 'remainingSeconds', null
+    );
+  end if;
+  if v_card.expires_at is null or v_card.expires_at <= now() then
+    return jsonb_build_object('ok', false, 'reason', 'EXPIRED', 'message', '使用时长已到期');
+  end if;
+
+  return jsonb_build_object(
+    'ok', true, 'code', v_code, 'activatedAt', v_card.activated_at,
+    'expiresAt', v_card.expires_at, 'permanent', false,
+    'remainingSeconds', greatest(0, floor(extract(epoch from (v_card.expires_at - now()))))::bigint
+  );
+end;
+$$;
+revoke all on function public.check_access_code(text) from public;
+grant execute on function public.check_access_code(text) to anon, authenticated;
+
+create or replace function public.admin_create_access_cards(
+  p_count integer,
+  p_duration_days integer,
+  p_note text default null,
+  p_prefix text default 'PD'
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_count integer := least(greatest(coalesce(p_count, 1), 1), 200);
+  -- 0 = 永久卡;其余按天数,上限 3650
+  v_days integer := least(greatest(coalesce(p_duration_days, 0), 0), 3650);
+  v_prefix text := upper(regexp_replace(coalesce(p_prefix, 'PD'), '[^A-Za-z0-9]', '', 'g'));
+  v_codes text[] := '{}'::text[];
+  v_code text;
+  i integer;
+begin
+  if not coalesce(public.is_admin(), false) then
+    return jsonb_build_object('ok', false, 'reason', 'FORBIDDEN', 'message', '无管理员权限');
+  end if;
+  if v_prefix = '' then
+    v_prefix := 'PD';
+  end if;
+  if length(v_prefix) > 8 then
+    v_prefix := substr(v_prefix, 1, 8);
+  end if;
+
+  for i in 1..v_count loop
+    loop
+      v_code := v_prefix || '-' ||
+        upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 4)) || '-' ||
+        upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 4)) || '-' ||
+        upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 4));
+      exit when not exists (select 1 from public.access_cards where code = v_code);
+    end loop;
+    insert into public.access_cards (code, duration_days, note)
+      values (v_code, v_days, nullif(btrim(coalesce(p_note, '')), ''));
+    v_codes := array_append(v_codes, v_code);
+  end loop;
+
+  return jsonb_build_object('ok', true, 'count', array_length(v_codes, 1), 'codes', to_jsonb(v_codes));
+end;
+$$;
+revoke all on function public.admin_create_access_cards(integer, integer, text, text) from public;
+grant execute on function public.admin_create_access_cards(integer, integer, text, text) to authenticated;
+
+create or replace function public.admin_extend_access_card(p_code text, p_days integer)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_code text := public.normalize_access_code(p_code);
+  v_days integer := least(greatest(coalesce(p_days, 0), 1), 3650);
+  v_duration integer;
+  v_expires timestamptz;
+begin
+  if not coalesce(public.is_admin(), false) then
+    return jsonb_build_object('ok', false, 'reason', 'FORBIDDEN', 'message', '无管理员权限');
+  end if;
+
+  select duration_days into v_duration
+    from public.access_cards where normalize_access_code(code) = v_code;
+  if v_duration is null then
+    return jsonb_build_object('ok', false, 'reason', 'NOT_FOUND', 'message', '卡密不存在');
+  end if;
+  -- 永久卡无需延长,保持 null 到期时间
+  if v_duration = 0 then
+    return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', null, 'permanent', true, 'message', '该卡已是永久卡,无需延长');
+  end if;
+
+  select greatest(coalesce(expires_at, now()), now()) + make_interval(days => v_days)
+    into v_expires
+    from public.access_cards where normalize_access_code(code) = v_code;
+
+  update public.access_cards
+     set expires_at = v_expires,
+         activated_at = coalesce(activated_at, now()),
+         status = 'active'
+   where normalize_access_code(code) = v_code;
+  return jsonb_build_object('ok', true, 'code', v_code, 'expiresAt', v_expires, 'permanent', false);
 end;
 $$;
 revoke all on function public.admin_extend_access_card(text, integer) from public;

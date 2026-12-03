@@ -69,11 +69,12 @@ export default function AccessGate({ children }) {
         return
       }
       const result = await checkAccessCode(normalized)
-      if (result.ok && result.expiresAt) {
+      if (result.ok) {
         setGrant({
           code: normalized,
           expiresAt: result.expiresAt,
           activatedAt: result.activatedAt,
+          permanent: result.permanent,
         })
         setPhase('granted')
       } else {
@@ -115,20 +116,22 @@ export default function AccessGate({ children }) {
     return () => clearInterval(timer)
   }, [phase])
 
+  const isPermanent = Boolean(grant?.permanent)
+
   const remaining = useMemo(() => {
-    if (!grant?.expiresAt) return 0
+    if (isPermanent || !grant?.expiresAt) return 0
     return Math.max(0, Math.floor((new Date(grant.expiresAt).getTime() - now) / 1000))
-  }, [grant?.expiresAt, now])
+  }, [grant?.expiresAt, isPermanent, now])
 
   useEffect(() => {
-    if (phase === 'granted' && grant && remaining <= 0) {
+    if (phase === 'granted' && grant && !isPermanent && remaining <= 0) {
       clearStoredCode()
       setGrant(null)
       setPhase('locked')
       setError(t('accessGate.lockedTitle'))
       setDetailsOpen(false)
     }
-  }, [phase, grant, remaining, t])
+  }, [phase, grant, isPermanent, remaining, t])
 
   const handleRedeem = async event => {
     event.preventDefault()
@@ -138,12 +141,13 @@ export default function AccessGate({ children }) {
     setError('')
     setNotice('')
     const result = await redeemAccessCode(normalized, readStoredCode())
-    if (result.ok && result.expiresAt) {
+    if (result.ok) {
       const storedCode = writeStoredCode(result.code || normalized)
       setGrant({
         code: storedCode,
         expiresAt: result.expiresAt,
         activatedAt: result.activatedAt,
+        permanent: result.permanent,
       })
       setCode('')
       setPhase('granted')
@@ -162,12 +166,13 @@ export default function AccessGate({ children }) {
     setError('')
     setNotice('')
     const result = await redeemAccessCode(normalized, readStoredCode())
-    if (result.ok && result.expiresAt) {
+    if (result.ok) {
       const storedCode = writeStoredCode(result.code || normalized)
       setGrant({
         code: storedCode,
         expiresAt: result.expiresAt,
         activatedAt: result.activatedAt,
+        permanent: result.permanent,
       })
       setRenewCode('')
       setNotice(result.message || '')
@@ -195,7 +200,11 @@ export default function AccessGate({ children }) {
         {children}
         <button className="access-badge" onClick={() => setDetailsOpen(true)} aria-label={t('accessGate.viewDetails')}>
           <span className="access-badge-dot" />
-          <span>{t('accessGate.badge', { time: formatDuration(remaining, t) })}</span>
+          <span>
+            {isPermanent
+              ? t('accessGate.permanentBadge')
+              : t('accessGate.badge', { time: formatDuration(remaining, t) })}
+          </span>
         </button>
         {detailsOpen && (
           <div className="access-modal-overlay" onClick={() => setDetailsOpen(false)}>
@@ -213,9 +222,9 @@ export default function AccessGate({ children }) {
                   <button className="access-copy" onClick={handleCopy}>{t('accessGate.copy')}</button>
                 </dd>
                 <dt>{t('accessGate.expiresAt')}</dt>
-                <dd>{formatDateTime(grant?.expiresAt)}</dd>
+                <dd>{isPermanent ? t('accessGate.permanent') : formatDateTime(grant?.expiresAt)}</dd>
                 <dt>{t('accessGate.remaining')}</dt>
-                <dd>{formatDuration(remaining, t)}</dd>
+                <dd>{isPermanent ? t('accessGate.permanent') : formatDuration(remaining, t)}</dd>
               </dl>
               <form onSubmit={handleRenew} className="access-form">
                 <label htmlFor="access-renew-code">{t('accessGate.newCardLabel')}</label>

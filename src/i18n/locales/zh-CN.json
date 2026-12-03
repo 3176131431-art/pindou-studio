@@ -1455,7 +1455,9 @@
       "refresh": "刷新",
       "loading": "加载中…",
       "daysUnit": "天",
-      "generatedTitle": "本次生成的卡密"
+      "generatedTitle": "本次生成的卡密",
+      "permanent": "永久",
+      "permanentOption": "永久卡(不过期)"
     }
   },
   "profile": {
@@ -2509,6 +2511,8 @@
     "badge": "剩余 {{time}}",
     "newCardLabel": "新卡密",
     "viewDetails": "查看使用时长",
-    "notConfigured": "云服务未配置,当前为本地模式"
+    "notConfigured": "云服务未配置,当前为本地模式",
+    "permanent": "永久有效",
+    "permanentBadge": "永久有效"
   }
 }

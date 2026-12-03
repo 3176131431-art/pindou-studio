@@ -1455,7 +1455,9 @@
       "refresh": "更新",
       "loading": "読み込み中…",
       "daysUnit": "日",
-      "generatedTitle": "生成したコード"
+      "generatedTitle": "生成したコード",
+      "permanent": "無期限",
+      "permanentOption": "無期限カード(有効期限なし)"
     }
   },
   "profile": {
@@ -2509,6 +2511,8 @@
     "badge": "残り {{time}}",
     "newCardLabel": "新しいコード",
     "viewDetails": "利用状況を見る",
-    "notConfigured": "クラウド未設定（ローカルモード）"
+    "notConfigured": "クラウド未設定（ローカルモード）",
+    "permanent": "無期限",
+    "permanentBadge": "無期限アクセス"
   }
 }

@@ -1455,7 +1455,9 @@
       "refresh": "새로고침",
       "loading": "불러오는 중…",
       "daysUnit": "일",
-      "generatedTitle": "생성된 코드"
+      "generatedTitle": "생성된 코드",
+      "permanent": "영구",
+      "permanentOption": "영구 카드(만료 없음)"
     }
   },
   "profile": {
@@ -2509,6 +2511,8 @@
     "badge": "{{time}} 남음",
     "newCardLabel": "새 코드",
     "viewDetails": "사용 기간 보기",
-    "notConfigured": "클라우드 미설정 (로컬 모드)"
+    "notConfigured": "클라우드 미설정 (로컬 모드)",
+    "permanent": "영구",
+    "permanentBadge": "영구 이용"
   }
 }
