@@ -234,3 +234,7 @@ end;
 $$;
 revoke all on function public.admin_extend_access_card(text, integer) from public;
 grant execute on function public.admin_extend_access_card(text, integer) to authenticated;
+
+-- ② 刷新 PostgREST schema 缓存:否则 API 端仍调用旧函数定义,
+--    会把永久卡的 0 天 clamp 成 1 天(表现为「永久卡只有一天」)。
+notify pgrst, 'reload schema';
