@@ -1,5 +1,11 @@
 {
   "trailingSlash": false,
+  "env": {
+    "VITE_SUPABASE_URL": "https://cpzfwvcwylxfdzdbdifx.supabase.co",
+    "VITE_SUPABASE_ANON_KEY": "sb_publishable_aa6XHdbXdEZ_soTvZYPmRg_MSki3VNM",
+    "SUPABASE_URL": "https://cpzfwvcwylxfdzdbdifx.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_aa6XHdbXdEZ_soTvZYPmRg_MSki3VNM"
+  },
   "redirects": [
     {
       "source": "/:path*",
@@ -98,7 +104,7 @@
   "rewrites": [
     {
       "source": "/sb/:path*",
-      "destination": "https://gccrwnepwtpcsiqowzro.supabase.co/:path*"
+      "destination": "https://cpzfwvcwylxfdzdbdifx.supabase.co/:path*"
     },
     {
       "source": "/share/:id",

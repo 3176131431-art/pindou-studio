@@ -2,16 +2,20 @@ import { createClient } from '@supabase/supabase-js'
 
 // 云端(Supabase)配置。环境变量未配置时,站点自动回退到纯本地模式
 // (内置模板 + localStorage 自定义模板),云端相关功能显示配置指引。
-// 注意:anon key 是公开的(RLS 在服务端强制权限),service_role key 严禁暴露。
-// 兼容 VITE_ 前缀(local .env.local)与无前缀(Vercel 环境变量)两种命名
-// BUILD_MARKER:v3
-const configuredUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.SUPABASE_URL || ''
+// 注意:anon/publishable key 是公开的(RLS 在服务端强制权限),service_role key 严禁暴露。
+// 兼容 VITE_ 前缀(local .env.local)与无前缀(Vercel 环境变量)两种命名。
+// 内置配置作为兜底:即使部署平台未配置环境变量,也能连上本项目自己的 Supabase。
+// BUILD_MARKER:v4
+const BUILTIN_SUPABASE_URL = 'https://cpzfwvcwylxfdzdbdifx.supabase.co'
+const BUILTIN_SUPABASE_KEY = 'sb_publishable_aa6XHdbXdEZ_soTvZYPmRg_MSki3VNM'
+
+const configuredUrl = import.meta.env.VITE_SUPABASE_URL || import.meta.env.SUPABASE_URL || BUILTIN_SUPABASE_URL
 const supabaseAnonKey =
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
   import.meta.env.SUPABASE_ANON_KEY ||
   import.meta.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   import.meta.env.SUPABASE_PUBLISHABLE_KEY ||
-  ''
+  BUILTIN_SUPABASE_KEY
 
 // ── 同域反向代理 ──────────────────────────────────────────────
 // 部分网络(尤其国内手机蜂窝数据)无法直连 *.supabase.co:DNS/连接直接失败,
