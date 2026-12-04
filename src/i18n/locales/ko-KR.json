@@ -2522,6 +2522,7 @@
     "permanent": "영구",
     "permanentBadge": "영구 이용",
     "tutorialToggle": "사용 방법 보기",
-    "tutorialMissing": "튜토리얼 동영상이 아직 업로드되지 않았습니다. 관리자에게 문의하세요."
+    "tutorialMissing": "튜토리얼 동영상이 아직 업로드되지 않았습니다. 관리자에게 문의하세요.",
+    "resetBadgePosition": "배지 위치 초기화"
   }
 }

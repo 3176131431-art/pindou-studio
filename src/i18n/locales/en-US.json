@@ -2522,6 +2522,7 @@
     "permanent": "Permanent",
     "permanentBadge": "Permanent access",
     "tutorialToggle": "Watch tutorial",
-    "tutorialMissing": "Tutorial video not uploaded yet. Please contact the admin."
+    "tutorialMissing": "Tutorial video not uploaded yet. Please contact the admin.",
+    "resetBadgePosition": "Reset badge position"
   }
 }

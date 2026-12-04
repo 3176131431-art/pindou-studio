@@ -2522,6 +2522,7 @@
     "permanent": "無期限",
     "permanentBadge": "無期限アクセス",
     "tutorialToggle": "使い方動画を見る",
-    "tutorialMissing": "チュートリアル動画がまだアップロードされていません。管理者にお問い合わせください。"
+    "tutorialMissing": "チュートリアル動画がまだアップロードされていません。管理者にお問い合わせください。",
+    "resetBadgePosition": "バッジの位置を初期化"
   }
 }

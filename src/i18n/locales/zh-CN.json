@@ -2522,6 +2522,7 @@
     "permanent": "永久有效",
     "permanentBadge": "永久有效",
     "tutorialToggle": "观看使用教程",
-    "tutorialMissing": "教程视频尚未上传,请联系管理员"
+    "tutorialMissing": "教程视频尚未上传,请联系管理员",
+    "resetBadgePosition": "恢复角标默认位置"
   }
 }

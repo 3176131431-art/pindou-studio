@@ -12,6 +12,32 @@ import {
 } from '../services/accessCardService'
 import './AccessGate.css'
 import TutorialVideo from './TutorialVideo'
+import DraggableBadge from './DraggableBadge'
+
+const BADGE_POS_KEY = 'pindou-access-badge-position'
+
+function readBadgePosition() {
+  try {
+    const raw = localStorage.getItem(BADGE_POS_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (Number.isFinite(parsed.x) && Number.isFinite(parsed.y)) {
+      return { x: parsed.x, y: parsed.y }
+    }
+  } catch {
+    // localStorage 不可用或数据损坏时退回默认位置
+  }
+  return null
+}
+
+function saveBadgePosition(position) {
+  if (!position) return
+  try {
+    localStorage.setItem(BADGE_POS_KEY, JSON.stringify(position))
+  } catch {
+    // 隐私模式下写不进去也不影响角标显示
+  }
+}
 
 // 这些路径不进卡密门禁:管理员登录/后台(后台自身有 AdminGate),以及公开分享页。
 const OPEN_PATHS = ['/login', '/admin']
@@ -60,6 +86,7 @@ export default function AccessGate({ children }) {
   const [busy, setBusy] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [now, setNow] = useState(() => Date.now())
+  const [badgePos, setBadgePos] = useState(readBadgePosition)
 
   const verify = useCallback(
     async candidate => {
@@ -193,20 +220,40 @@ export default function AccessGate({ children }) {
     }
   }
 
+  const handleBadgeMove = position => {
+    setBadgePos(position)
+    saveBadgePosition(position)
+  }
+
+  const handleResetBadge = () => {
+    setBadgePos(null)
+    try {
+      localStorage.removeItem(BADGE_POS_KEY)
+    } catch {
+      // 忽略隐私模式下的存储异常
+    }
+  }
+
   if (isOpenPath(location.pathname)) return children
 
   if (phase === 'granted') {
     return (
       <>
         {children}
-        <button className="access-badge" onClick={() => setDetailsOpen(true)} aria-label={t('accessGate.viewDetails')}>
+        <DraggableBadge
+          position={badgePos}
+          onChange={handleBadgeMove}
+          onClick={() => setDetailsOpen(true)}
+          className="access-badge-draggable"
+          ariaLabel={t('accessGate.viewDetails')}
+        >
           <span className="access-badge-dot" />
           <span>
             {isPermanent
               ? t('accessGate.permanentBadge')
               : t('accessGate.badge', { time: formatDuration(remaining, t) })}
           </span>
-        </button>
+        </DraggableBadge>
         {detailsOpen && (
           <div className="access-modal-overlay" onClick={() => setDetailsOpen(false)}>
             <div className="access-modal" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
@@ -227,6 +274,9 @@ export default function AccessGate({ children }) {
                 <dt>{t('accessGate.remaining')}</dt>
                 <dd>{isPermanent ? t('accessGate.permanent') : formatDuration(remaining, t)}</dd>
               </dl>
+              <button type="button" className="access-reset-badge" onClick={handleResetBadge}>
+                {t('accessGate.resetBadgePosition')}
+              </button>
               <form onSubmit={handleRenew} className="access-form">
                 <label htmlFor="access-renew-code">{t('accessGate.newCardLabel')}</label>
                 <input
