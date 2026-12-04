@@ -1463,7 +1463,8 @@
       "deleteConfirm": "選択した {{count}} 件のコードを削除しますか？削除は取り消せず、使用中のユーザーは直ちに利用できなくなります。",
       "confirmDelete": "削除を確定",
       "deleting": "削除中…",
-      "deleteSuccess": "{{count}} 件削除しました"
+      "deleteSuccess": "{{count}} 件削除しました",
+      "daysExact": "正確な日数"
     }
   },
   "profile": {

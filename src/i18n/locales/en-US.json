@@ -1463,7 +1463,8 @@
       "deleteConfirm": "Delete {{count}} selected codes? This cannot be undone — users on these codes will lose access immediately.",
       "confirmDelete": "Confirm delete",
       "deleting": "Deleting…",
-      "deleteSuccess": "Deleted {{count}} codes"
+      "deleteSuccess": "Deleted {{count}} codes",
+      "daysExact": "Exact days"
     }
   },
   "profile": {

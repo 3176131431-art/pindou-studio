@@ -234,3 +234,86 @@
   padding: 5px 8px;
   font-size: var(--text-xs);
 }
+
+/* ── 有效期滑块 ─────────────────────────────────────────── */
+.card-manager-days {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.card-manager-days-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.card-manager-days-value {
+  color: var(--accent);
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.card-manager-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.card-manager-form .card-manager-days-slider {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.card-manager-form .card-manager-days-exact {
+  width: 88px;
+  flex: none;
+  text-align: center;
+}
+
+.card-manager-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.card-manager-preset {
+  padding: 4px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.card-manager-preset:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.card-manager-preset.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.card-manager-preset:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.card-manager-presets .card-manager-checkbox {
+  margin-left: auto;
+}

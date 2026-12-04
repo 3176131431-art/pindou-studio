@@ -68,7 +68,7 @@ export default function CardManager() {
     setGenerated([])
     const result = await adminCreateAccessCards({
       count: Number(count),
-      days: permanent ? 0 : Number(days),
+      days: permanent ? 0 : Math.max(1, Number(days) || 1),
       note,
       prefix,
     })
@@ -169,25 +169,58 @@ export default function CardManager() {
           {t('admin.cards.count')}
           <input type="number" min="1" max="200" value={count} onChange={e => setCount(e.target.value)} />
         </label>
-        <label>
-          {t('admin.cards.days')}
-          <input
-            type="number"
-            min="1"
-            max="3650"
-            value={days}
-            onChange={e => setDays(e.target.value)}
-            disabled={permanent}
-          />
-        </label>
-        <label className="card-manager-checkbox">
-          <input
-            type="checkbox"
-            checked={permanent}
-            onChange={e => setPermanent(e.target.checked)}
-          />
-          {t('admin.cards.permanentOption')}
-        </label>
+        <div className="card-manager-days card-manager-wide">
+          <span className="card-manager-days-label">
+            {t('admin.cards.days')}
+            <strong className="card-manager-days-value">
+              {permanent ? t('admin.cards.permanent') : `${days || 1}${t('admin.cards.daysUnit')}`}
+            </strong>
+          </span>
+          <div className="card-manager-slider-row">
+            <input
+              className="card-manager-days-slider"
+              type="range"
+              min="1"
+              max="365"
+              step="1"
+              value={Math.min(365, Math.max(1, Number(days) || 1))}
+              onChange={e => setDays(e.target.value)}
+              disabled={permanent}
+              aria-label={t('admin.cards.days')}
+            />
+            <input
+              className="card-manager-days-exact"
+              type="number"
+              min="1"
+              max="3650"
+              value={days}
+              onChange={e => setDays(e.target.value)}
+              disabled={permanent}
+              aria-label={t('admin.cards.daysExact')}
+            />
+          </div>
+          <div className="card-manager-presets">
+            {[1, 7, 30, 90, 365].map(n => (
+              <button
+                key={n}
+                type="button"
+                className={`card-manager-preset${!permanent && Number(days) === n ? ' active' : ''}`}
+                disabled={permanent}
+                onClick={() => setDays(String(n))}
+              >
+                {n}{t('admin.cards.daysUnit')}
+              </button>
+            ))}
+            <label className="card-manager-checkbox">
+              <input
+                type="checkbox"
+                checked={permanent}
+                onChange={e => setPermanent(e.target.checked)}
+              />
+              {t('admin.cards.permanentOption')}
+            </label>
+          </div>
+        </div>
         <label>
           {t('admin.cards.prefix')}
           <input value={prefix} onChange={e => setPrefix(e.target.value)} maxLength={8} />

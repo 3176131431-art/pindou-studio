@@ -1463,7 +1463,8 @@
       "deleteConfirm": "确定删除选中的 {{count}} 张卡密？删除后不可恢复，正在使用这些卡密的用户将立即无法访问。",
       "confirmDelete": "确认删除",
       "deleting": "删除中…",
-      "deleteSuccess": "已删除 {{count}} 张卡密"
+      "deleteSuccess": "已删除 {{count}} 张卡密",
+      "daysExact": "精确天数"
     }
   },
   "profile": {
