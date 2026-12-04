@@ -157,11 +157,11 @@
   to { transform: rotate(360deg); }
 }
 
-/* 有效期角标:不遮挡编辑器主体,点击展开续时长弹层 */
+/* 有效期角标:固定在左上角,避开右下角的导出按钮与底部工具栏 */
 .access-badge {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
+  left: 16px;
+  top: 120px;
   z-index: 800;
   display: inline-flex;
   align-items: center;
@@ -266,7 +266,7 @@
     padding: 26px 20px;
   }
   .access-badge {
-    right: 12px;
-    bottom: 12px;
+    left: 12px;
+    top: 108px;
   }
 }

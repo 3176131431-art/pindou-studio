@@ -1457,7 +1457,13 @@
       "daysUnit": "日",
       "generatedTitle": "生成したコード",
       "permanent": "無期限",
-      "permanentOption": "無期限カード(有効期限なし)"
+      "permanentOption": "無期限カード(有効期限なし)",
+      "selectAll": "すべて選択",
+      "deleteSelected": "選択を削除 ({{count}})",
+      "deleteConfirm": "選択した {{count}} 件のコードを削除しますか？削除は取り消せず、使用中のユーザーは直ちに利用できなくなります。",
+      "confirmDelete": "削除を確定",
+      "deleting": "削除中…",
+      "deleteSuccess": "{{count}} 件削除しました"
     }
   },
   "profile": {

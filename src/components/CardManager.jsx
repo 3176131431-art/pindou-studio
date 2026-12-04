@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   adminCreateAccessCards,
+  adminDeleteAccessCards,
   adminExtendAccessCard,
   adminListAccessCards,
   adminSetAccessCardStatus,
@@ -40,6 +41,9 @@ export default function CardManager() {
   const [prefix, setPrefix] = useState('PD')
   const [note, setNote] = useState('')
   const [generated, setGenerated] = useState([])
+  // 批量删除:勾选的卡密 code 集合 + 二次确认开关
+  const [selected, setSelected] = useState(() => new Set())
+  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -47,6 +51,8 @@ export default function CardManager() {
     const result = await adminListAccessCards()
     if (result.ok && result.cards) setCards(result.cards)
     else setError(result.message || t('admin.cards.loadFailed'))
+    setSelected(new Set())
+    setConfirmDelete(false)
     setLoading(false)
   }, [t])
 
@@ -117,6 +123,42 @@ export default function CardManager() {
     }
   }
 
+  // ── 批量删除 ────────────────────────────────────────────
+  const toggleSelect = code => {
+    setSelected(prev => {
+      const next = new Set(prev)
+      if (next.has(code)) next.delete(code)
+      else next.add(code)
+      return next
+    })
+    setConfirmDelete(false)
+  }
+
+  const allSelected = cards.length > 0 && selected.size === cards.length
+  const toggleSelectAll = () => {
+    setSelected(allSelected ? new Set() : new Set(cards.map(card => card.code)))
+    setConfirmDelete(false)
+  }
+
+  const handleBulkDelete = async () => {
+    const codes = [...selected]
+    if (codes.length === 0) return
+    setBusy(true)
+    setError('')
+    setMessage('')
+    const result = await adminDeleteAccessCards(codes)
+    if (result.ok) {
+      setMessage(
+        t('admin.cards.deleteSuccess', { count: result.deleted ?? codes.length })
+      )
+      setConfirmDelete(false)
+      await load()
+    } else {
+      setError(result.message || t('admin.cards.actionFailed'))
+    }
+    setBusy(false)
+  }
+
   return (
     <div className="card-manager">
       <h3>{t('admin.cards.title')}</h3>
@@ -175,10 +217,37 @@ export default function CardManager() {
 
       <div className="card-manager-list-head">
         <strong>{t('admin.cards.listTitle')}</strong>
-        <button className="admin-btn secondary" onClick={load} disabled={loading}>
-          {loading ? '…' : t('admin.cards.refresh')}
-        </button>
+        <div className="card-manager-bulk-actions">
+          {cards.length > 0 && (
+            <label className="card-manager-check-inline">
+              <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} />
+              {t('admin.cards.selectAll')}
+            </label>
+          )}
+          {selected.size > 0 && !confirmDelete && (
+            <button className="admin-btn danger" onClick={() => setConfirmDelete(true)}>
+              {t('admin.cards.deleteSelected', { count: selected.size })}
+            </button>
+          )}
+          <button className="admin-btn secondary" onClick={load} disabled={loading}>
+            {loading ? '…' : t('admin.cards.refresh')}
+          </button>
+        </div>
       </div>
+
+      {confirmDelete && selected.size > 0 && (
+        <div className="card-manager-confirm">
+          <span>{t('admin.cards.deleteConfirm', { count: selected.size })}</span>
+          <div className="card-manager-actions">
+            <button className="admin-btn danger" disabled={busy} onClick={handleBulkDelete}>
+              {busy ? t('admin.cards.deleting') : t('admin.cards.confirmDelete')}
+            </button>
+            <button className="admin-btn secondary" disabled={busy} onClick={() => setConfirmDelete(false)}>
+              {t('admin.cancel')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {loading ? (
         <p className="card-manager-hint">{t('admin.cards.loading')}</p>
@@ -189,6 +258,9 @@ export default function CardManager() {
           <table className="card-manager-table">
             <thead>
               <tr>
+                <th aria-label={t('admin.cards.selectAll')}>
+                  <input type="checkbox" checked={allSelected} onChange={toggleSelectAll} />
+                </th>
                 <th>{t('admin.cards.code')}</th>
                 <th>{t('admin.cards.duration')}</th>
                 <th>{t('admin.cards.status')}</th>
@@ -201,7 +273,15 @@ export default function CardManager() {
             </thead>
             <tbody>
               {cards.map(card => (
-                <tr key={card.code}>
+                <tr key={card.code} className={selected.has(card.code) ? 'selected' : ''}>
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={selected.has(card.code)}
+                      onChange={() => toggleSelect(card.code)}
+                      aria-label={card.code}
+                    />
+                  </td>
                   <td><code>{card.code}</code></td>
                   <td>
                     {card.durationDays === 0

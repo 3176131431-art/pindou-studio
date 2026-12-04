@@ -1457,7 +1457,13 @@
       "daysUnit": " days",
       "generatedTitle": "Generated codes",
       "permanent": "Permanent",
-      "permanentOption": "Permanent (never expires)"
+      "permanentOption": "Permanent (never expires)",
+      "selectAll": "Select all",
+      "deleteSelected": "Delete selected ({{count}})",
+      "deleteConfirm": "Delete {{count}} selected codes? This cannot be undone — users on these codes will lose access immediately.",
+      "confirmDelete": "Confirm delete",
+      "deleting": "Deleting…",
+      "deleteSuccess": "Deleted {{count}} codes"
     }
   },
   "profile": {

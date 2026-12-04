@@ -127,3 +127,19 @@ export async function adminExtendAccessCard(code, days) {
   if (error) return rpcError(error)
   return normalizeResult(data)
 }
+
+/** 管理员:批量删除卡密。返回删除数量。 */
+export async function adminDeleteAccessCards(codes) {
+  if (!isCloudEnabled()) return { ok: false, reason: 'NOT_CONFIGURED', message: '云服务未配置' }
+  const normalized = (Array.isArray(codes) ? codes : [])
+    .map(normalizeAccessCode)
+    .filter(Boolean)
+  if (normalized.length === 0) return { ok: false, reason: 'INVALID', message: '请先选择卡密' }
+  const { data, error } = await supabase.rpc('admin_delete_access_cards', {
+    p_codes: normalized,
+  })
+  if (error) return rpcError(error)
+  const result = normalizeResult(data)
+  if (typeof data?.deleted === 'number') result.deleted = data.deleted
+  return result
+}

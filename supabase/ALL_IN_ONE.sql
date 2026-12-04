@@ -5973,6 +5973,49 @@ grant execute on function public.admin_extend_access_card(text, integer) to auth
 notify pgrst, 'reload schema';
 
 -- ============================================================================
+-- 0045 卡密批量删除(Bulk Delete Access Cards)
+--   · 新增 admin_delete_access_cards(p_codes text[]) RPC,仅管理员可调用
+--   · 传规范化后的卡密数组;库内用 normalize_access_code 匹配,兼容连字符
+-- ============================================================================
+create or replace function public.admin_delete_access_cards(p_codes text[])
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_codes text[] := coalesce(p_codes, '{}'::text[]);
+  v_deleted integer;
+begin
+  if not coalesce(public.is_admin(), false) then
+    return jsonb_build_object('ok', false, 'reason', 'FORBIDDEN', 'message', '无管理员权限');
+  end if;
+
+  select coalesce(array_agg(distinct public.normalize_access_code(c)), '{}'::text[])
+    into v_codes
+    from unnest(v_codes) as c
+    where public.normalize_access_code(c) is not null;
+
+  if coalesce(array_length(v_codes, 1), 0) = 0 then
+    return jsonb_build_object('ok', false, 'reason', 'INVALID', 'message', '没有可删除的卡密');
+  end if;
+  if array_length(v_codes, 1) > 200 then
+    return jsonb_build_object('ok', false, 'reason', 'TOO_MANY', 'message', '一次最多删除 200 张卡密');
+  end if;
+
+  delete from public.access_cards
+   where public.normalize_access_code(code) = any(v_codes);
+  get diagnostics v_deleted = row_count;
+
+  return jsonb_build_object('ok', true, 'deleted', v_deleted);
+end;
+$$;
+revoke all on function public.admin_delete_access_cards(text[]) from public;
+grant execute on function public.admin_delete_access_cards(text[]) to authenticated;
+
+notify pgrst, 'reload schema';
+
+-- ============================================================================
 -- 全部迁移执行完毕。下一步：
 --   1. Project Settings → API 复制 Project URL 和 anon/public key
 --   2. 在 Vercel 项目 Settings → Environment Variables 配置：

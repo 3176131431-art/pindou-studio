@@ -125,6 +125,41 @@
   font-size: var(--text-md);
 }
 
+.card-manager-bulk-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.card-manager-check-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.card-manager-confirm {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border: 1px solid var(--error);
+  border-radius: 10px;
+  background: rgba(229, 57, 53, 0.06);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.card-manager-confirm .card-manager-actions {
+  margin-top: 0;
+}
+
 .card-manager-scroll {
   max-width: 100%;
   overflow-x: auto;
@@ -150,6 +185,18 @@
   background: var(--bg-secondary);
   color: var(--text-secondary);
   font-weight: 600;
+}
+
+.card-manager-table th input[type="checkbox"],
+.card-manager-table td input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.card-manager-table tbody tr.selected {
+  background: var(--accent-soft);
 }
 
 .card-manager-table tbody tr:last-child td {

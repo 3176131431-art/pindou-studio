@@ -215,11 +215,12 @@ VITE_TURNSTILE_SITE_KEY=<optional-turnstile-site-key>
 
 配置 Supabase 后,站点启用全站卡密门禁:访客必须输入卡密才能使用工具,未兑换的卡密不会开始计时。
 
-1. 在 Supabase SQL Editor 执行 `supabase/migrations/0043_access_cards.sql`(或用 `supabase db push` 推送全部迁移)。
-2. 用管理员账号登录 `/admin`,在「卡密管理」标签批量生成卡密,设置每张卡的可用天数。
+1. 在 Supabase SQL Editor 执行 `supabase/migrations/0043_access_cards.sql`(或用 `supabase db push` 推送全部迁移)。需要永久卡时再执行 `supabase/FIX_PERMANENT_CARD.sql`;需要批量删除时执行 `supabase/0045_delete_access_cards.sql`。全新部署可直接执行 `supabase/ALL_IN_ONE.sql`,已包含全部脚本。
+2. 用管理员账号登录 `/admin`,在「卡密管理」标签批量生成卡密,设置每张卡的可用天数(或勾选「永久卡」)。
 3. 把卡密发给用户。用户首次兑换即激活,`到期时间 = 激活时刻 + 可用天数`;期间可随意使用。
 4. 到期后用户输入新卡密续时长。续卡时若旧卡仍有剩余时间,新卡天数会叠加到旧到期时间上;若已过期,则从兑换时刻重新计算。
 5. 管理员可在后台停用/启用卡密,或直接给某张卡延长 7 / 30 天。
+6. 清理历史卡密:在列表中勾选要删除的卡(或「全选本页」),点「删除所选」→ 二次确认后批量删除,一次最多 200 张。删除不可恢复,正在使用该卡的用户会立即失效。
 
 实现要点:
 

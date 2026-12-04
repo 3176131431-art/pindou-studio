@@ -1457,7 +1457,13 @@
       "daysUnit": "일",
       "generatedTitle": "생성된 코드",
       "permanent": "영구",
-      "permanentOption": "영구 카드(만료 없음)"
+      "permanentOption": "영구 카드(만료 없음)",
+      "selectAll": "전체 선택",
+      "deleteSelected": "선택 삭제 ({{count}})",
+      "deleteConfirm": "선택한 {{count}}개의 코드를 삭제할까요? 삭제 후 복구할 수 없으며 사용 중인 사용자의 접근이 즉시 차단됩니다.",
+      "confirmDelete": "삭제 확인",
+      "deleting": "삭제 중…",
+      "deleteSuccess": "{{count}}개 삭제됨"
     }
   },
   "profile": {
