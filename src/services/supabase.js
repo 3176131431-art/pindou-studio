@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js'
 // 注意:anon/publishable key 是公开的(RLS 在服务端强制权限),service_role key 严禁暴露。
 // 兼容 VITE_ 前缀(local .env.local)与无前缀(Vercel 环境变量)两种命名。
 // 内置配置作为兜底:即使部署平台未配置环境变量,也能连上本项目自己的 Supabase。
-// BUILD_MARKER:v4
+// BUILD_MARKER:v5
 const BUILTIN_SUPABASE_URL = 'https://cpzfwvcwylxfdzdbdifx.supabase.co'
 const BUILTIN_SUPABASE_KEY = 'sb_publishable_aa6XHdbXdEZ_soTvZYPmRg_MSki3VNM'
 
@@ -60,11 +60,26 @@ export function resolveSupabaseBase(configuredUrl, loc, mode = 'auto') {
   return `${loc.origin}${SUPABASE_PROXY_PREFIX}`
 }
 
-const effectiveUrl = resolveSupabaseBase(
-  configuredUrl,
-  typeof window !== 'undefined' ? window.location : null,
-  import.meta.env.VITE_SUPABASE_PROXY || 'auto'
-)
+// 线上真实域名一律走 /sb 同域反代:国内直连 *.supabase.co 会在网络层被掐断,
+// 表现为卡密兑换/登录报 "Failed to fetch"。历史部署若残留 VITE_SUPABASE_PROXY=off,
+// 或 VITE_SUPABASE_URL 被设成非 supabase 域名,旧逻辑都会退回直连重新踩坑。
+// 因此线上只要是可访问域名(非 localhost / 局域网 IP ),无条件用同源 /sb 基址,
+// 完全不依赖环境变量。本地开发仍由 resolveSupabaseBase 判定为直连,不受影响。
+const pageLoc = typeof window !== 'undefined' ? window.location : null
+const isPublicHost =
+  !!pageLoc &&
+  (pageLoc.protocol === 'http:' || pageLoc.protocol === 'https:') &&
+  !isLocalHost(pageLoc.hostname) &&
+  !isIpHost(pageLoc.hostname)
+
+const effectiveUrl = isPublicHost
+  ? `${pageLoc.origin}${SUPABASE_PROXY_PREFIX}`
+  : resolveSupabaseBase(configuredUrl, pageLoc, 'auto')
+
+// 诊断输出:浏览器控制台直接可见前端实际使用的基址,便于定位"页面能开但功能失败"。
+if (typeof window !== 'undefined') {
+  console.info('[Pindou] Supabase base:', effectiveUrl, '| configured:', configuredUrl)
+}
 
 // 认证选项(显式关闭 URL 会话注入与 implicit 流):
 //   · detectSessionInUrl:false —— auth-js 默认会在任意路由解析 #access_token=
