@@ -11,6 +11,7 @@ import {
   writeStoredCode,
 } from '../services/accessCardService'
 import './AccessGate.css'
+import TutorialVideo from './TutorialVideo'
 
 // 这些路径不进卡密门禁:管理员登录/后台(后台自身有 AdminGate),以及公开分享页。
 const OPEN_PATHS = ['/login', '/admin']
@@ -282,6 +283,7 @@ export default function AccessGate({ children }) {
                 {busy ? t('accessGate.redeeming') : t('accessGate.redeem')}
               </button>
             </form>
+            <TutorialVideo />
             <p className="access-hint">{t('accessGate.adminHint')}</p>
             {(notice || error) && (
               <p className={error ? 'access-error' : 'access-notice'}>{error || notice}</p>

@@ -222,6 +222,8 @@ VITE_TURNSTILE_SITE_KEY=<optional-turnstile-site-key>
 5. 管理员可在后台停用/启用卡密,或直接给某张卡延长 7 / 30 天。
 6. 清理历史卡密:在列表中勾选要删除的卡(或「全选本页」),点「删除所选」→ 二次确认后批量删除,一次最多 200 张。删除不可恢复,正在使用该卡的用户会立即失效。
 
+**在卡密界面放教程视频**:把 MP4 文件命名为 `tutorial.mp4` 放到 `public/` 目录(即 `public/tutorial.mp4`),重新部署后,卡密界面输入框下方会出现「观看使用教程」折叠按钮,点击即可播放。视频还没放好时点击会显示「教程视频尚未上传」提示,不影响卡密输入。若想用其他路径或外链,设置环境变量 `VITE_TUTORIAL_VIDEO_URL` 即可覆盖。
+
 实现要点:
 
 - 卡密表 `access_cards` 不开放任何匿名 RLS 策略,所有读写经 `SECURITY DEFINER` RPC(`redeem_access_code` / `check_access_code` / `admin_*`)完成。

@@ -2519,6 +2519,8 @@
     "viewDetails": "사용 기간 보기",
     "notConfigured": "클라우드 미설정 (로컬 모드)",
     "permanent": "영구",
-    "permanentBadge": "영구 이용"
+    "permanentBadge": "영구 이용",
+    "tutorialToggle": "사용 방법 보기",
+    "tutorialMissing": "튜토리얼 동영상이 아직 업로드되지 않았습니다. 관리자에게 문의하세요."
   }
 }

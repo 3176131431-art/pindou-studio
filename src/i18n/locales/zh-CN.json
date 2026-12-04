@@ -2519,6 +2519,8 @@
     "viewDetails": "查看使用时长",
     "notConfigured": "云服务未配置,当前为本地模式",
     "permanent": "永久有效",
-    "permanentBadge": "永久有效"
+    "permanentBadge": "永久有效",
+    "tutorialToggle": "观看使用教程",
+    "tutorialMissing": "教程视频尚未上传,请联系管理员"
   }
 }

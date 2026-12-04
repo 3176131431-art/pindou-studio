@@ -2519,6 +2519,8 @@
     "viewDetails": "利用状況を見る",
     "notConfigured": "クラウド未設定（ローカルモード）",
     "permanent": "無期限",
-    "permanentBadge": "無期限アクセス"
+    "permanentBadge": "無期限アクセス",
+    "tutorialToggle": "使い方動画を見る",
+    "tutorialMissing": "チュートリアル動画がまだアップロードされていません。管理者にお問い合わせください。"
   }
 }

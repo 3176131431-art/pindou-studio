@@ -1,0 +1,55 @@
+/* 卡密门禁教程视频:内联折叠,不引入 fixed 浮层(遵守移动端浮层契约) */
+.tutorial-video {
+  margin-top: 16px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 14px;
+}
+
+.tutorial-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.tutorial-toggle:hover {
+  text-decoration: underline;
+}
+
+.tutorial-chevron {
+  display: inline-block;
+  font-size: 12px;
+  transition: transform 0.18s ease;
+}
+
+.tutorial-chevron.is-open {
+  transform: rotate(90deg);
+}
+
+.tutorial-panel {
+  margin-top: 10px;
+}
+
+.tutorial-player {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  border-radius: 10px;
+  background: #000;
+}
+
+.tutorial-missing {
+  margin: 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  text-align: center;
+}

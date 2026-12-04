@@ -2519,6 +2519,8 @@
     "viewDetails": "View access details",
     "notConfigured": "Cloud not configured (local mode)",
     "permanent": "Permanent",
-    "permanentBadge": "Permanent access"
+    "permanentBadge": "Permanent access",
+    "tutorialToggle": "Watch tutorial",
+    "tutorialMissing": "Tutorial video not uploaded yet. Please contact the admin."
   }
 }
