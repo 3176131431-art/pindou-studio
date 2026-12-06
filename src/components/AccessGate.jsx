@@ -295,6 +295,7 @@ export default function AccessGate({ children }) {
               {(notice || error) && (
                 <p className={error ? 'access-error' : 'access-notice'}>{error || notice}</p>
               )}
+              <TutorialVideo />
             </div>
           </div>
         )}
