@@ -12,6 +12,7 @@ import {
 } from '../services/accessCardService'
 import './AccessGate.css'
 import TutorialVideo from './TutorialVideo'
+import TutorialGuide from './TutorialGuide'
 import DraggableBadge from './DraggableBadge'
 
 const BADGE_POS_KEY = 'pindou-access-badge-position'
@@ -295,6 +296,7 @@ export default function AccessGate({ children }) {
               {(notice || error) && (
                 <p className={error ? 'access-error' : 'access-notice'}>{error || notice}</p>
               )}
+              <TutorialGuide />
               <TutorialVideo />
             </div>
           </div>
@@ -334,6 +336,7 @@ export default function AccessGate({ children }) {
                 {busy ? t('accessGate.redeeming') : t('accessGate.redeem')}
               </button>
             </form>
+            <TutorialGuide />
             <TutorialVideo />
             <p className="access-hint">{t('accessGate.adminHint')}</p>
             {(notice || error) && (

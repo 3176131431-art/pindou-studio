@@ -2523,6 +2523,17 @@
     "permanentBadge": "Permanent access",
     "tutorialToggle": "Watch tutorial",
     "tutorialMissing": "Tutorial video not uploaded yet. Please contact the admin.",
-    "resetBadgePosition": "Reset badge position"
+    "resetBadgePosition": "Reset badge position",
+    "guideToggle": "Read the illustrated guide",
+    "guideStep1Title": "Get your access code",
+    "guideStep1Text": "Buy a code from the seller or admin and copy the full code (e.g. PD-XXXX-XXXX-XXXX). Codes are not tied to one device.",
+    "guideStep2Title": "Redeem to unlock",
+    "guideStep2Text": "Paste the code above and tap Redeem & continue. The period starts at first redemption; redeeming the same code again does not reset it.",
+    "guideStep3Title": "Turn a photo into a pattern",
+    "guideStep3Text": "Open Image to Pattern, upload a photo, adjust size and colors, and a pixel bead pattern is generated automatically.",
+    "guideStep4Title": "Export the pattern",
+    "guideStep4Text": "Tap Export at the top, pick a quality or ironing effect preview, and save the pattern to your phone or computer.",
+    "guideStep5Title": "Check time / extend",
+    "guideStep5Text": "The badge at the bottom right shows time left; tap it to see the expiry. Enter a new code to add time, and drag the badge anywhere it doesn't block buttons."
   }
 }

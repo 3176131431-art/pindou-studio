@@ -2523,6 +2523,17 @@
     "permanentBadge": "永久有效",
     "tutorialToggle": "观看使用教程",
     "tutorialMissing": "教程视频尚未上传,请联系管理员",
-    "resetBadgePosition": "恢复角标默认位置"
+    "resetBadgePosition": "恢复角标默认位置",
+    "guideToggle": "查看图文教程",
+    "guideStep1Title": "拿到卡密",
+    "guideStep1Text": "从卖家或管理员处购买卡密，复制完整卡号（例如 PD-XXXX-XXXX-XXXX）。卡密不绑定设备，换设备也能继续用。",
+    "guideStep2Title": "兑换解锁",
+    "guideStep2Text": "在上方输入框粘贴卡密，点「兑换并进入」。有效期从首次兑换开始计时，同一张卡重复输入不会重置时间。",
+    "guideStep3Title": "上传图片做图纸",
+    "guideStep3Text": "进入「图片转图纸」，上传照片，调整尺寸和颜色，即可自动生成拼豆像素图纸。",
+    "guideStep4Title": "导出图纸",
+    "guideStep4Text": "点顶部「导出」，选择画质或熨烫效果图，把图纸保存到手机或电脑，照着排版拼豆即可。",
+    "guideStep5Title": "看剩余时长 / 续卡",
+    "guideStep5Text": "右下角角标显示剩余时间，点开可查看到期时间；输入新卡密会叠加时长，角标可拖到不挡按钮的位置。"
   }
 }

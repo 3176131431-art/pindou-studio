@@ -2523,6 +2523,17 @@
     "permanentBadge": "영구 이용",
     "tutorialToggle": "사용 방법 보기",
     "tutorialMissing": "튜토리얼 동영상이 아직 업로드되지 않았습니다. 관리자에게 문의하세요.",
-    "resetBadgePosition": "배지 위치 초기화"
+    "resetBadgePosition": "배지 위치 초기화",
+    "guideToggle": "그림으로 보는 사용법",
+    "guideStep1Title": "접속 코드 받기",
+    "guideStep1Text": "판매자나 관리자에게 코드를 구매하고 전체를 복사하세요(예: PD-XXXX-XXXX-XXXX). 코드는 기기에 묶이지 않습니다.",
+    "guideStep2Title": "등록하고 시작하기",
+    "guideStep2Text": "위 입력란에 코드를 붙여넣고 '등록하고 계속'을 누르세요. 기간은 첫 등록부터 시작되며 같은 코드를 다시 등록해도 초기화되지 않습니다.",
+    "guideStep3Title": "이미지로 도안 만들기",
+    "guideStep3Text": "'이미지로 도안'에서 사진을 업로드하고 크기와 색을 조정하면 픽셀 비즈 도안이 자동으로 생성됩니다.",
+    "guideStep4Title": "도안 내보내기",
+    "guideStep4Text": "상단 '내보내기'에서 화질이나 다림질 효과 미리보기를 선택해 기기에 저장한 뒤 도안대로 배열하세요.",
+    "guideStep5Title": "남은 시간 확인 / 연장",
+    "guideStep5Text": "오른쪽 아래 배지에 남은 시간이 표시되며, 누르면 만료 시각을 확인할 수 있습니다. 새 코드를 입력하면 시간이 더해지고, 배지는 드래그로 이동할 수 있습니다."
   }
 }
